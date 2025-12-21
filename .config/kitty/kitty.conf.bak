@@ -1,0 +1,100 @@
+# vim:fileencoding=utf-8:foldmethod=marker
+allow_remote_control yes
+listen_on unix:/tmp/mykitty
+# Font Configuration
+font_size 15
+modify_font cell_height 100%
+
+# Terminal Configuration
+term xterm-256color
+background_opacity 1.0
+#background_opacity 0
+#enable_background_blur yes
+#background_blur 1
+scrollback_lines 2000
+
+# Window Configuration
+remember_window_size yes
+hide_window_decorations titlebar-only
+confirm_os_window_close 0
+tab_bar_edge top
+
+# Set the default layout to splits
+enabled_layouts splits
+# Alt+v for vertical split
+map alt+v launch --location=vsplit
+# Alt+s for horizontal split
+map alt+s launch --location=hsplit
+
+# Tab bar style
+active_tab_font_style bold
+inactive_tab_font_style normal
+
+# Tab switching with numbers (CMD/Super key)
+map cmd+1 goto_tab 1
+map cmd+2 goto_tab 2
+map cmd+3 goto_tab 3
+map cmd+4 goto_tab 4
+map cmd+5 goto_tab 5
+map cmd+6 goto_tab 6
+map cmd+7 goto_tab 7
+map cmd+8 goto_tab 8
+map cmd+9 goto_tab 9
+map cmd+0 goto_tab 0
+
+# Cursor Configuration
+cursor_shape block
+cursor_trail 3
+cursor_trail_decay 0.1 0.45
+cursor_trail_start_threshold 2
+
+# Clipboard/Paste Configuration
+clipboard_control write-clipboard write-primary read-clipboard read-primary no-append
+select_by_word_characters @-./_~?&=%+#
+strip_trailing_spaces smart
+copy_on_select yes
+paste_actions quote-urls-at-prompt
+
+# Key Mappings
+map ctrl+' send_text all \x1b[39;5u
+map ctrl+( send_text all \x1b[40;5u
+map ctrl+) send_text all \x1b[41;5u
+map ctrl+, send_text all \x1b[44;5u
+map ctrl++ send_text all \x1b[43;5u
+map ctrl+- send_text all \x1b[45;5u
+map ctrl+. send_text all \x1b[46;5u
+map ctrl+; send_text all \x1b[59;5u
+map ctrl+= send_text all \x1b[61;5u
+map ctrl+/ send_text all \x1b[47;5u
+map ctrl+~ send_text all \x1b[126;5u
+map ctrl+` send_text all \x1b[96;5u
+map f4 toggle_maximized
+# For Ubuntu/Linux compatibility
+# map ctrl+shift+v paste_from_clipboard
+
+# MacOS Specific
+macos_option_as_alt yes
+macos_show_window_title_in none
+
+# Mouse Configuration
+mouse_map ctrl+left press ungrabbed,grabbed mouse_click_url
+open_url_with default
+
+# BEGIN_KITTY_THEME
+#include current-theme.conf
+# include everforest_dark_hard.conf 
+include nord.conf
+#include polar.conf
+#include diff-mocha.conf
+#include mocha.conf
+# END_KITTY_THEME
+
+
+window_padding_width 7 7 7 7 
+
+# BEGIN_KITTY_FONTS
+font_family      family="JetBrainsMono Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS
