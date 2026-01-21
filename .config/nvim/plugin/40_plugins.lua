@@ -31,55 +31,55 @@ local now_if_args = _G.Config.now_if_args
 --
 -- Add these plugins now if file (and not 'mini.starter') is shown after startup.
 now_if_args(function()
-  add({
-    source = "nvim-treesitter/nvim-treesitter",
-    -- Use `main` branch since `master` branch is frozen, yet still default
-    checkout = "main",
-    -- Update tree-sitter parser after plugin is updated
-    hooks = {
-      post_checkout = function()
-        vim.cmd("TSUpdate")
-      end,
-    },
-  })
-  add({
-    source = "nvim-treesitter/nvim-treesitter-textobjects",
-    -- Same logic as for 'nvim-treesitter'
-    checkout = "main",
-  })
+	add({
+		source = "nvim-treesitter/nvim-treesitter",
+		-- Use `main` branch since `master` branch is frozen, yet still default
+		checkout = "main",
+		-- Update tree-sitter parser after plugin is updated
+		hooks = {
+			post_checkout = function()
+				vim.cmd("TSUpdate")
+			end,
+		},
+	})
+	add({
+		source = "nvim-treesitter/nvim-treesitter-textobjects",
+		-- Same logic as for 'nvim-treesitter'
+		checkout = "main",
+	})
 
-  -- Define languages which will have parsers installed and auto enabled
-  local languages = {
-    -- These are already pre-installed with Neovim. Used as an example.
-    "lua",
-    "vimdoc",
-    "markdown",
-    "latex",
-    "julia",
-    "typescript",
-    "astro",
-    "json",
-    "toml",
-  }
-  local isnt_installed = function(lang)
-    return #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0
-  end
-  local to_install = vim.tbl_filter(isnt_installed, languages)
-  if #to_install > 0 then
-    require("nvim-treesitter").install(to_install)
-  end
+	-- Define languages which will have parsers installed and auto enabled
+	local languages = {
+		-- These are already pre-installed with Neovim. Used as an example.
+		"lua",
+		"vimdoc",
+		"markdown",
+		"latex",
+		"julia",
+		"typescript",
+		"astro",
+		"json",
+		"toml",
+	}
+	local isnt_installed = function(lang)
+		return #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0
+	end
+	local to_install = vim.tbl_filter(isnt_installed, languages)
+	if #to_install > 0 then
+		require("nvim-treesitter").install(to_install)
+	end
 
-  -- Enable tree-sitter after opening a file for a target language
-  local filetypes = {}
-  for _, lang in ipairs(languages) do
-    for _, ft in ipairs(vim.treesitter.language.get_filetypes(lang)) do
-      table.insert(filetypes, ft)
-    end
-  end
-  local ts_start = function(ev)
-    vim.treesitter.start(ev.buf)
-  end
-  _G.Config.new_autocmd("FileType", filetypes, ts_start, "Start tree-sitter")
+	-- Enable tree-sitter after opening a file for a target language
+	local filetypes = {}
+	for _, lang in ipairs(languages) do
+		for _, ft in ipairs(vim.treesitter.language.get_filetypes(lang)) do
+			table.insert(filetypes, ft)
+		end
+	end
+	local ts_start = function(ev)
+		vim.treesitter.start(ev.buf)
+	end
+	_G.Config.new_autocmd("FileType", filetypes, ts_start, "Start tree-sitter")
 end)
 
 -- Language servers ===========================================================
@@ -98,19 +98,19 @@ end)
 --
 -- Add it now if file (and not 'mini.starter') is shown after startup.
 now_if_args(function()
-  add("neovim/nvim-lspconfig")
+	add("neovim/nvim-lspconfig")
 
-  -- Use `:h vim.lsp.enable()` to automatically enable language server based on
-  -- the rules provided by 'nvim-lspconfig'.
-  -- Use `:h vim.lsp.config()` or 'after/lsp/' directory to configure servers.
-  -- Uncomment and tweak the following `vim.lsp.enable()` call to enable servers.
-  vim.lsp.enable({
-    -- For example, if `lua-language-server` is installed, use `'lua_ls'` entry
-    "lua_ls",
-    "julials",
-    "texlab",
-    "marksman",
-  })
+	-- Use `:h vim.lsp.enable()` to automatically enable language server based on
+	-- the rules provided by 'nvim-lspconfig'.
+	-- Use `:h vim.lsp.config()` or 'after/lsp/' directory to configure servers.
+	-- Uncomment and tweak the following `vim.lsp.enable()` call to enable servers.
+	vim.lsp.enable({
+		-- For example, if `lua-language-server` is installed, use `'lua_ls'` entry
+		"lua_ls",
+		"julials",
+		"texlab",
+		"marksman",
+	})
 end)
 
 -- Formatting =================================================================
@@ -122,43 +122,47 @@ end)
 -- The 'stevearc/conform.nvim' plugin is a good and maintained solution for easier
 -- formatting setup.
 later(function()
-  add("stevearc/conform.nvim")
+	add("stevearc/conform.nvim")
 
-  require("conform").setup({
-    format_on_save = function(bufnr)
-      -- Disable with a global or buffer-local variable
-      if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
-        return
-      end
-      return { timeout_ms = 500, lsp_format = "fallback" }
-    end,
-    -- Map of filetype to formatters
-    -- Make sure that necessary CLI tool is available
-    formatters_by_ft = {
-      lua = { "stylua" },
-      tex = { "latexindent" },
-      latex = { "latexindent" },
-      markdown = { "prettierd" },
-    },
-  })
+	require("conform").setup({
+		default_format_opts = {
+			lsp_format = "fallback",
+		},
 
-  vim.api.nvim_create_user_command("FormatDisable", function(args)
-    if args.bang then
-      -- FormatDisable! will disable formatting just for this buffer
-      vim.b.disable_autoformat = true
-    else
-      vim.g.disable_autoformat = true
-    end
-  end, {
-    desc = "Disable autoformat-on-save",
-    bang = true,
-  })
-  vim.api.nvim_create_user_command("FormatEnable", function()
-    vim.b.disable_autoformat = false
-    vim.g.disable_autoformat = false
-  end, {
-    desc = "Re-enable autoformat-on-save",
-  })
+		format_on_save = function(bufnr)
+			-- Disable with a global or buffer-local variable
+			if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+				return
+			end
+			return { timeout_ms = 500, lsp_format = "fallback" }
+		end,
+		-- Map of filetype to formatters
+		-- Make sure that necessary CLI tool is available
+		formatters_by_ft = {
+			lua = { "stylua" },
+			tex = { "latexindent" },
+			latex = { "latexindent" },
+			markdown = { "prettierd" },
+		},
+	})
+
+	vim.api.nvim_create_user_command("FormatDisable", function(args)
+		if args.bang then
+			-- FormatDisable! will disable formatting just for this buffer
+			vim.b.disable_autoformat = true
+		else
+			vim.g.disable_autoformat = true
+		end
+	end, {
+		desc = "Disable autoformat-on-save",
+		bang = true,
+	})
+	vim.api.nvim_create_user_command("FormatEnable", function()
+		vim.b.disable_autoformat = false
+		vim.g.disable_autoformat = false
+	end, {
+		desc = "Re-enable autoformat-on-save",
+	})
 end)
 
 -- Snippets ===================================================================
@@ -181,13 +185,28 @@ end)
 -- If you need them to work elsewhere, consider using other package managers.
 --
 later(function()
-  add("mason-org/mason.nvim")
-  add("mason-org/mason-lspconfig.nvim")
-  require("mason").setup()
-  require("mason-lspconfig").setup()
+	add("mason-org/mason.nvim")
+	add("mason-org/mason-lspconfig.nvim")
+	require("mason").setup()
+	require("mason-lspconfig").setup()
 end)
 
 MiniDeps.now(function()
-  -- Enable only one
-  -- vim.cmd("color catppuccin-frappe")
+	add("neanias/everforest-nvim")
+	require("everforest").setup({
+		background = "medium",
+	})
+	add("nendix/zen.nvim")
+	add({
+		source = "Everblush/nvim",
+		name = "everblush",
+	})
+	add("oskarnurm/koda.nvim")
+	add("serhez/teide.nvim")
+	-- Enable only one
+	-- vim.cmd("color koda")
+	-- vim.cmd("color everforest")
+	-- vim.cmd("color zen")
+	-- vim.cmd("color everblush")
+	-- vim.cmd("color teide-dark")
 end)

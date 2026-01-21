@@ -28,7 +28,7 @@ vim.o.shada = "'100,<50,s10,:1000,/100,@100,h" -- Limit ShaDa file (for startup)
 -- Enable all filetype plugins and syntax (if not enabled, for better startup)
 vim.cmd("filetype plugin indent on")
 if vim.fn.exists("syntax_on") ~= 1 then
-  vim.cmd("syntax enable")
+	vim.cmd("syntax enable")
 end
 
 -- UI =========================================================================
@@ -87,12 +87,14 @@ vim.o.formatlistpat = [[^\s*[0-9\-\+\*]\+[\.\)]*\s\+]]
 vim.o.complete = ".,w,b,kspell" -- Use less sources
 vim.o.completeopt = "menuone,noselect,fuzzy" -- Use custom behavior
 
+-- vim.opt.statuscolumn = "%=%s %l%= "
+
 -- Autocommands ===============================================================
 
 -- Don't auto-wrap comments and don't insert comment leader after hitting 'o'.
 -- Do on `FileType` to always override these changes from filetype plugins.
 local f = function()
-  vim.cmd("setlocal formatoptions-=c formatoptions-=o")
+	vim.cmd("setlocal formatoptions-=c formatoptions-=o")
 end
 _G.Config.new_autocmd("FileType", nil, f, "Proper 'formatoptions'")
 
@@ -104,25 +106,25 @@ _G.Config.new_autocmd("FileType", nil, f, "Proper 'formatoptions'")
 -- a more conservative display while still being useful.
 -- See `:h vim.diagnostic` and `:h vim.diagnostic.config()`.
 local diagnostic_opts = {
-  -- Show signs on top of any other sign, but only for warnings and errors
-  signs = { priority = 9999, severity = { min = "WARN", max = "ERROR" } },
+	-- Show signs on top of any other sign, but only for warnings and errors
+	signs = { priority = 9999, severity = { min = "WARN", max = "ERROR" } },
 
-  -- Show all diagnostics as underline (for their messages type `<Leader>ld`)
-  underline = { severity = { min = "HINT", max = "ERROR" } },
+	-- Show all diagnostics as underline (for their messages type `<Leader>ld`)
+	underline = { severity = { min = "HINT", max = "ERROR" } },
 
-  -- Show more details immediately for errors on the current line
-  virtual_lines = false,
-  virtual_text = {
-    current_line = false,
-    severity = { min = "HINT", max = "ERROR" },
-  },
+	-- Show more details immediately for errors on the current line
+	virtual_lines = false,
+	virtual_text = {
+		current_line = false,
+		severity = { min = "HINT", max = "ERROR" },
+	},
 
-  -- Don't update diagnostics when typing
-  update_in_insert = false,
+	-- Don't update diagnostics when typing
+	update_in_insert = false,
 }
 
 -- Use `later()` to avoid sourcing `vim.diagnostic` on startup
 MiniDeps.later(function()
-  vim.diagnostic.config(diagnostic_opts)
+	vim.diagnostic.config(diagnostic_opts)
 end)
 -- stylua: ignore end
