@@ -28,6 +28,7 @@ alt-period = '''exec-and-forget
     aerospace layout floating || aerospace layout tiling
     '''
 alt-semicolon = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty --single-instance --instance-group=main'
+alt-t = 'exec-and-forget kitten quick-access-terminal /Users/mryodo/.config/kitty/launch.sh'
 # See: https://nikitabobko.github.io/AeroSpace/commands#focus
 alt-h = 'focus left'
 alt-j = 'focus down'
