@@ -1,5 +1,10 @@
-local now, add, later = MiniDeps.now, MiniDeps.add, MiniDeps.later
+local add = vim.pack.add
+local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 later(function()
-	add("serhez/bento.nvim")
-	require("bento").setup({})
+  add({ "https://github.com/serhez/bento.nvim" })
+  require("bento").setup({
+    highlights = {
+      previous = "BentoNormal",
+    },
+  })
 end)

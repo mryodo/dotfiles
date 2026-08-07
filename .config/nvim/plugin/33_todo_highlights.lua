@@ -1,7 +1,9 @@
-local now, add, later = MiniDeps.now, MiniDeps.add, MiniDeps.later
+local add = vim.pack.add
+local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
 
 later(function()
-  add({ source = "folke/todo-comments.nvim", depends = { "nvim-lua/plenary.nvim" } })
+  add({ "https://github.com/nvim-lua/plenary.nvim", "https://github.com/folke/todo-comments.nvim"
+  })
   require("todo-comments").setup()
   MiniPick.registry.todo = function()
     local ns_digit_prefix = vim.api.nvim_create_namespace("cur-buf-pick-show")

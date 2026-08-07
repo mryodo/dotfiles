@@ -22,12 +22,12 @@
 
 -- To minimize the time until first screen draw, modules are enabled in two steps:
 -- - Step one enables everything that is needed for first draw with `now()`.
---   Sometimes is needed only if Neovim is started as `nvim -- path/to/file`.
+--   Sometimes needed only if Neovim is started as `nvim -- path/to/file`.
 -- - Everything else is delayed until the first draw with `later()`.
-local now, later, add = MiniDeps.now, MiniDeps.later, MiniDeps.add
-local now_if_args = _G.Config.now_if_args
+local now, now_if_args, later = Config.now, Config.now_if_args, Config.later
+local add = vim.pack.add
 
--- Step one ===================false============================================
+-- Step one ===================================================================
 -- Enable 'miniwinter' color scheme. It comes with 'mini.nvim' and uses 'mini.hues'.
 --
 -- See also:
@@ -35,7 +35,10 @@ local now_if_args = _G.Config.now_if_args
 -- - `:h MiniHues-examples` - how to define highlighting with 'mini.hues'
 -- - 'plugin/40_plugins.lua' honorable mentions - other good color schemes
 now(function()
+  -- require("mini.hues").setup({ background = "#000f15", foreground = "#c9c5cb", n_hues = 6, saturation = 'low' }) -- purple
   vim.cmd("colorscheme miniwinter")
+  -- require("mini.hues").setup({ background = '#11262d', foreground = '#c0c8cc', saturation = 'lowmedium' })
+  -- require("mini.hues").setup({ background = "#000f15", foreground = "#c9c5cb", n_hues = 6 }) -- purple
 end)
 
 -- You can try these other 'mini.hues'-based color schemes (uncomment with `gcc`):
@@ -59,15 +62,18 @@ end)
 now(function()
   require("mini.basics").setup({
     -- Manage options in 'plugin/10_options.lua' for didactic purposes
-    options = { basic = false },
+    options = { basic = true },
     mappings = {
+      [''] = { b = 'e' },
       -- Create `<C-hjkl>` mappings for window navigation
       windows = true,
       -- Create `<M-hjkl>` mappings for navigation in Insert and Command modes
       move_with_alt = true,
     },
+    autocommands = { basic = false },
   })
 end)
+
 
 -- Icon provider. Usually no need to use manually. It is used by plugins like
 -- 'mini.pick', 'mini.files', 'mini.statusline', and others.
@@ -85,8 +91,477 @@ now(function()
   -- Not needed for 'mini.nvim' or MiniMax, but might be useful for others.
   later(MiniIcons.mock_nvim_web_devicons)
 
+
   -- Add LSP kind icons. Useful for 'mini.completion'.
   later(MiniIcons.tweak_lsp_kind)
+end)
+
+now(function()
+  require("mini.notify").setup({
+    window = {
+      -- Floating window config
+      config = {
+        border = "solid",
+      },
+    }
+  })
+end)
+
+now(function()
+  require("mini.sessions").setup()
+end)
+
+
+
+now(function()
+  require("mini.starter").setup()
+end)
+
+now(function()
+  local statusline = require('mini.statusline')
+
+  statusline.setup({
+    use_icons = true,
+    content = {
+      active = function()
+        local mode, mode_hl = statusline.section_mode({ trunc_width = 120 })
+        local git           = statusline.section_git({ trunc_width = 20 })
+        local diagnostics   = statusline.section_diagnostics({ trunc_width = 20 })
+        local fileinfo      = statusline.section_fileinfo({ trunc_width = 100020 })
+        local location      = statusline.section_location({ trunc_width = 75 })
+
+        local sep_cir_left  = '◖'
+        local sep_cir_right = '◗'
+
+
+        local parts       = {}
+
+        -- Left side: mode ▐ git/diagnostics ▐ filename
+        -- parts[#parts + 1] = string.format('%%#%s#%s', mode_hl, sep_cir_left)
+        parts[#parts + 1] = string.format('%%#%s# %s ', mode_hl, mode)
+        -- parts[#parts + 1]   = string.format('%%#MiniStatuslineSepRight#%s', sep_right)
+        parts[#parts + 1] = string.format('%%#MiniStatuslineSepRightDim#   %s', sep_cir_left)
+        parts[#parts + 1] = string.format('%%#MiniStatuslineDevinfo# %s | %s ', git, diagnostics)
+        parts[#parts + 1] = string.format('%%#MiniStatuslineSepRightDim#%s', sep_cir_right)
+        -- parts[#parts + 1]   = string.format('%%#MiniStatuslineFilename# %s', filename)
+
+        -- Right side
+        parts[#parts + 1] = '%='
+        parts[#parts + 1] = string.format('%%#MiniStatuslineSepLeftDim#%s', sep_cir_left)
+        parts[#parts + 1] = string.format('%%#MiniStatuslineFileinfo# %s ', fileinfo)
+        parts[#parts + 1] = string.format('%%#MiniStatuslineSepLeft#%s', sep_cir_left)
+        parts[#parts + 1] = string.format('%%#%s# %s ', mode_hl, location)
+
+        return table.concat(parts, '')
+      end,
+
+      inactive = function()
+        local filename = statusline.section_filename({ trunc_width = 140 })
+        return string.format('%%#MiniStatuslineInactive# %s', filename)
+      end,
+    },
+  })
+
+  -- Highlight groups
+  local hl = function(name, opts) vim.api.nvim_set_hl(0, name, opts) end
+
+  -- Section backgrounds
+  -- hl('MiniStatuslineDevinfo', { fg = '#cdd6f4', bg = '#313244' })
+  hl('MiniStatuslineInactive', { fg = '#6c7086', bg = 'NONE' })
+  hl('MiniStatuslineSepLeft', { link = 'MiniStatuslineMode' })
+end)
+
+-- Tabline. Sets `:h 'tabline'` to show all listed buffers in a line at the top.
+-- Buffers are ordered as they were created. Navigate with `[b` and `]b`.
+now(function()
+  -- Optional: keep mini.tabline installed, but don't let it control 'tabline'
+  pcall(function()
+    require("mini.tabline").setup({
+      set_vim_settings = false,
+    })
+  end)
+
+  local function escape_tabline_text(text)
+    return text:gsub("%%", "%%%%")
+  end
+
+  local function get_icon(filename)
+    local ok, mini_icons = pcall(require, "mini.icons")
+
+    if ok and mini_icons.get then
+      local icon = select(1, mini_icons.get("file", filename))
+
+      if icon and icon ~= "" then
+        return icon .. " "
+      end
+    end
+
+    return ""
+  end
+
+  local function get_buf_label(buf)
+    local name = vim.api.nvim_buf_get_name(buf)
+    local filename = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":t")
+
+    local label = get_icon(filename) .. filename
+
+    if vim.bo[buf].modified then
+      label = label .. " ●"
+    end
+
+    return escape_tabline_text(label)
+  end
+
+  local function get_groups(buf)
+    local is_current = buf == vim.api.nvim_get_current_buf()
+    local is_visible = vim.fn.bufwinnr(buf) ~= -1
+    local is_modified = vim.bo[buf].modified
+
+    if is_current and is_modified then
+      return "PillTablineCurrentMod", "PillTablineCurrentModSep"
+    elseif is_current then
+      return "PillTablineCurrent", "PillTablineCurrentSep"
+    elseif is_visible then
+      return "PillTablineVisible", "PillTablineVisibleSep"
+    elseif is_modified then
+      return "PillTablineModified", "PillTablineModifiedSep"
+    else
+      return "PillTablineHidden", "PillTablineHiddenSep"
+    end
+  end
+
+  vim.api.nvim_set_hl(0, 'PillTablineCurrent',
+    {
+      bg = vim.api.nvim_get_hl_by_name("Normal", true)['foreground'],
+      fg = vim.api.nvim_get_hl_by_name("Normal", true)
+          ['background']
+    })
+  vim.api.nvim_set_hl(0, 'PillTablineCurrentMod',
+    {
+      bg = vim.api.nvim_get_hl_by_name("StatusLine", true)['background'],
+      fg = vim.api.nvim_get_hl_by_name("StatusLine", true)
+          ['foreground']
+    })
+
+  _G.PillTablineGoToBuffer = function(buf)
+    buf = tonumber(buf)
+
+    if buf and vim.api.nvim_buf_is_valid(buf) then
+      pcall(vim.api.nvim_set_current_buf, buf)
+    end
+  end
+
+  _G.PillTabline = function()
+    local parts = {
+      "%#PillTablineFill#%= ",
+    }
+
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+        local body_hl, sep_hl = get_groups(buf)
+        local label = get_buf_label(buf)
+
+        table.insert(
+          parts,
+          string.format(
+            "%%%d@v:lua.PillTablineGoToBuffer@%%#%s#%%#%s# %s %%#%s#%%X%%#PillTablineFill# ",
+            buf,
+            sep_hl,
+            body_hl,
+            label,
+            sep_hl
+          )
+        )
+      end
+    end
+
+    table.insert(parts, "%#PillTablineFill#%=")
+
+    return table.concat(parts)
+  end
+
+  vim.o.showtabline = 2
+  vim.o.tabline = "%!v:lua.PillTabline()"
+end)
+
+
+-- BUG: here we introduce the completion
+-- now_if_args(function()
+--   -- Customize post-processing of LSP responses for a better user experience.
+--   -- Don't show 'Text' suggestions (usually noisy) and show snippets last.
+--   local process_items_opts = { kind_priority = { Text = -1, Snippet = 99 } }
+--   pcall(function()
+--     vim.o.completeitemalign = "abbr,menu,kind"
+--   end)
+--   local process_items = function(items, base)
+--     items = MiniCompletion.default_process_items(items, base, process_items_opts)
+--
+--     for _, item in ipairs(items) do
+--       local kind = item.kind
+--
+--       if type(kind) == "string" and kind ~= "" then
+--         local icon, hl = MiniIcons.get("lsp", kind:lower())
+--
+--         if icon and icon ~= "" then
+--           local old_menu = item.menu or ""
+--
+--           item.menu = icon .. (old_menu ~= "" and " " .. old_menu or "")
+--           item.menu_hlgroup = hl
+--         end
+--       end
+--     end
+--
+--
+--     return items
+--   end
+--   require("mini.completion").setup({
+--     window = {
+--       info = {
+--         border = "none",
+--         height = 15,
+--         width = 80,
+--       },
+--       signature = {
+--         border = "shadow",
+--         height = 15,
+--         width = 80,
+--       },
+--     },
+--
+--
+--     lsp_completion = {
+--       -- Without this config autocompletion is set up through `:h 'completefunc'`.
+--       -- Although not needed, setting up through `:h 'omnifunc'` is cleaner
+--       -- (sets up only when needed) and makes it possible to use `<C-u>`.
+--       source_func = "omnifunc",
+--       auto_setup = false,
+--       process_items = process_items,
+--     },
+--   })
+--
+--
+--
+--   -- Set 'omnifunc' for LSP completion only when needed.
+--   local on_attach = function(ev)
+--     vim.bo[ev.buf].omnifunc = "v:lua.MiniCompletion.completefunc_lsp"
+--   end
+--   Config.new_autocmd("LspAttach", nil, on_attach, "Set 'omnifunc'")
+--
+--   -- Advertise to servers that Neovim now supports certain set of completion and
+--   -- signature features through 'mini.completion'.
+--   vim.lsp.config("*", { capabilities = MiniCompletion.get_lsp_capabilities() })
+-- end)
+--
+-- BUG: till here
+--
+-- Navigate and manipulate file system
+--
+-- Navigation is done using column view (Miller columns) to display nested
+-- directories, they are displayed in floating windows in top left corner.
+--
+-- Manipulate files and directories by editing text as regular buffers.
+--
+-- Example usage:
+-- - `<Leader>ed` - open current working directory
+-- - `<Leader>ef` - open directory of current file (needs to be present on disk)
+--
+-- Basic navigation:
+-- - `l` - go in entry at cursor: navigate into directory or open file
+-- - `h` - go out of focused directory
+-- - Navigate window as any regular buffer
+-- - Press `g?` inside explorer to see more mappings
+--
+-- Basic manipulation:
+-- - After any following action, press `=` in Normal mode to synchronize, read
+--   carefully about actions, press `y` or `<CR>` to confirm
+-- - New entry: press `o` and type its name; end with `/` to create directory
+-- - Rename: press `C` and type new name
+-- - Delete: type `dd`
+-- - Move/copy: type `dd`/`yy`, navigate to target directory, press `p`
+--
+-- See also:
+-- - `:h MiniFiles-navigation` - more details about how to navigate
+-- - `:h MiniFiles-manipulation` - more details about how to manipulate
+-- - `:h MiniFiles-examples` - examples of common setups
+now_if_args(function()
+  -- Enable directory/file preview
+
+
+  require('mini.files').setup({
+    windows = {
+      preview = true,
+      width_focus = math.floor(0.6 * vim.o.columns),
+      width_nofocus = math.floor(0.36 * vim.o.columns),
+      width_preview = math.floor(0.36 * vim.o.columns),
+    },
+    options = {
+      use_as_default_explorer = true,
+    },
+    content = {
+      prefix = function(fs_entry)
+        local MiniIcons = require("mini.icons")
+
+        local category = fs_entry.fs_type == "directory" and "directory" or "file"
+        local icon, hl, is_default = MiniIcons.get(category, fs_entry.name)
+
+        if is_default then
+          hl = "MiniFilesIconDefault"
+        end
+
+        return " " .. icon .. " ", hl
+      end,
+    },
+  })
+
+
+
+  local minifiles_windows = {}
+
+  local function minifiles_winhl(focused)
+    local normal = focused and "MiniFilesNormal" or "MiniFilesNormalInactive"
+    local cursorline = focused and "MiniFilesCursorLine" or "MiniFilesCursorLineInactive"
+    local title = focused and "MiniFilesTitleFocused" or "MiniFilesTitle"
+    local files = focused and "MiniFilesFile" or "MiniFilesFileInactive"
+    local dirs = focused and "MiniFilesDirectory" or "MiniFilesFileDirectoryInactive"
+    local border = focused and "MiniFilesBorder" or "MiniFilesBorderInactive"
+
+    return table.concat({
+      "Normal:" .. normal,
+      "NormalFloat:" .. normal,
+      "EndOfBuffer:" .. normal,
+      "CursorLine:" .. cursorline,
+      "MiniFilesBorder:" .. border,
+      "FloatBorder:" .. border,
+      "FloatTitle:" .. title,
+      "MiniFilesFile:" .. files,
+      "MiniFilesDirectory:" .. dirs,
+    }, ",")
+  end
+
+  local function update_minifiles_backgrounds()
+    local current_win = vim.api.nvim_get_current_win()
+
+    for win_id in pairs(minifiles_windows) do
+      if vim.api.nvim_win_is_valid(win_id) then
+        local focused = win_id == current_win
+
+        vim.api.nvim_set_option_value("winhighlight", minifiles_winhl(focused), {
+          win = win_id,
+        })
+      else
+        minifiles_windows[win_id] = nil
+      end
+    end
+  end
+
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "MiniFilesWindowOpen",
+    callback = function(args)
+      local win_id = args.data.win_id
+      minifiles_windows[win_id] = true
+
+      vim.schedule(update_minifiles_backgrounds)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
+    callback = function()
+      vim.schedule(update_minifiles_backgrounds)
+    end,
+  })
+
+  -- Modern style + bottom placement
+  vim.api.nvim_create_autocmd('User', {
+    pattern = 'MiniFilesWindowOpen',
+    callback = function(args)
+      local win_id = args.data.win_id
+      local config = vim.api.nvim_win_get_config(win_id)
+
+      -- Modern border style
+      config.border = 'solid'
+
+      config.title_pos = 'center'
+
+      -- Position at the bottom of the screen
+      config.anchor = 'SW'         -- South-West: row/col is the bottom-left corner
+      config.row = vim.o.lines - 2 -- 2 lines from the bottom (above cmdline)
+      config.col = math.floor(0.2 * (vim.o.columns - config.width))
+
+      -- Slight transparency
+      vim.wo[win_id].winblend = 0
+
+      vim.api.nvim_win_set_config(win_id, config)
+    end,
+  })
+
+
+  vim.api.nvim_create_autocmd('User', {
+    pattern = 'MiniFilesWindowOpen',
+    callback = function(args)
+      local win_id = args.data.win_id
+      local config = vim.api.nvim_win_get_config(win_id)
+
+      -- Detect preview window: it has a fixed width_preview and is the rightmost
+      -- Alternatively, check if the buffer is a file preview (size > 0 and not a directory buffer)
+      local buf_id = vim.api.nvim_win_get_buf(win_id)
+      local info = vim.api.nvim_buf_get_name(buf_id)
+
+      -- Simple heuristic: preview windows show real file content (not directory listings)
+      if info and info ~= '' and not vim.fn.isdirectory(info) then
+        -- Apply a custom highlight group only to this window
+        vim.wo[win_id].winhl = 'Normal:MiniFilesPreviewNormal'
+      end
+    end,
+  })
+
+  -- Define the custom highlight group
+  vim.api.nvim_set_hl(0, 'MiniFilesPreviewNormal', { bg = '#0f0f14', fg = '#c0c0c0' })
+  -- vim.api.nvim_set_hl(0, 'MiniFilesNormal',
+  --   {
+  --     bg = vim.api.nvim_get_hl_by_name("Normal", true)['foreground'],
+  --     fg = vim.api.nvim_get_hl_by_name("Normal", true)
+  --         ['background']
+  --   })
+  -- vim.api.nvim_set_hl(0, 'MiniFilesBorder',
+  --   {
+  --     bg = vim.api.nvim_get_hl_by_name("Normal", true)['foreground'],
+  --     fg = vim.api.nvim_get_hl_by_name("Normal", true)
+  --         ['background']
+  --   })
+  -- vim.api.nvim_set_hl(0, 'MiniFilesFile',
+  --   {
+  --     -- bg = vim.api.nvim_get_hl_by_name("Normal", true)['foreground'],
+  --     fg = vim.api.nvim_get_hl_by_name("Normal", true)
+  --         ['background']
+  --   })
+
+  -- Keep height fixed and enforce bottom position after internal updates
+  vim.api.nvim_create_autocmd('User', {
+    pattern = 'MiniFilesWindowUpdate',
+    callback = function(args)
+      local config = vim.api.nvim_win_get_config(args.data.win_id)
+
+      -- Fixed height for a consistent bottom bar look
+      config.height = math.min(15, math.floor(vim.o.lines * 0.4))
+
+      -- Re-anchor to bottom in case internal logic moved the window
+      config.anchor = 'SW'
+      config.row = vim.o.lines - 2
+
+      vim.api.nvim_win_set_config(args.data.win_id, config)
+    end,
+  })
+
+  -- Add common bookmarks for every explorer. Example usage inside explorer:
+  -- - `'c` to navigate into your config directory
+  -- - `g?` to see available bookmarks
+  local add_marks = function()
+    MiniFiles.set_bookmark("c", vim.fn.stdpath("config"), { desc = "Config" })
+    local vimpack_plugins = vim.fn.stdpath("data") .. "/site/pack/core/opt"
+    MiniFiles.set_bookmark("p", vimpack_plugins, { desc = "Plugins" })
+    MiniFiles.set_bookmark("w", vim.fn.getcwd, { desc = "Working directory" })
+  end
+  Config.new_autocmd("User", "MiniFilesExplorerOpen", add_marks, "Add bookmarks")
 end)
 
 -- Miscellaneous small but useful functions. Example usage:
@@ -96,8 +571,6 @@ end)
 --   cursor in current buffer. Useful for a detailed exploration.
 -- - `:lua put(MiniMisc.stat_summary(MiniMisc.bench_time(f, 100)))` - run
 --   function `f` 100 times and report statistical summary of execution times
---
--- Uses `now()` for `setup_xxx()` to work when started like `nvim -- path/to/file`
 now_if_args(function()
   -- Makes `:h MiniMisc.put()` and `:h MiniMisc.put_text()` public
   require("mini.misc").setup()
@@ -114,115 +587,6 @@ now_if_args(function()
   -- Synchronize terminal emulator background with Neovim's background to remove
   -- possibly different color padding around Neovim instance
   MiniMisc.setup_termbg_sync()
-end)
-
--- Notifications provider. Shows all kinds of notifications in the upper right
--- corner (by default). Example usage:
--- - `:h vim.notify()` - show notification (hides automatically)
--- - `<Leader>en` - show notification history
---
--- See also:
--- - `:h MiniNotify.config` for some of common configuration examples.
-now(function()
-  require("mini.notify").setup()
-end)
-
--- Session management. A thin wrapper around `:h mksession` that consistently
--- manages session files. Example usage:
--- - `<Leader>sn` - start new session
--- - `<Leader>sr` - read previously started session
--- - `<Leader>sd` - delete previously started session
-now(function()
-  require("mini.sessions").setup()
-end)
-
--- Start screen. This is what is shown when you open Neovim like `nvim`.
--- Example usage:
--- - Type prefix keys to limit available candidates
--- - Navigate down/up with `<C-n>` and `<C-p>`
--- - Press `<CR>` to select an entry
---
--- See also:
--- - `:h MiniStarter-example-config` - non-default config examples
--- - `:h MiniStarter-lifecycle` - how to work with Starter buffer
-now(function()
-  require("mini.starter").setup()
-end)
-
--- Statusline. Sets `:h 'statusline'` to show more info in a line below window.
--- Example usage:
--- - Left most section indicates current mode (text + highlighting).
--- - Second from left section shows "developer info": Git, diff, diagnostics, LSP.
--- - Center section shows the name of displayed buffer.
--- - Second to right section shows more buffer info.
--- - Right most section shows current cursor coordinates and search results.
---
--- See also:
--- - `:h MiniStatusline-example-content` - example of default content. Use it to
---   configure a custom statusline by setting `config.content.active` function.
-now(function()
-  add("catppuccin/nvim")
-  local function statusline()
-    local palette = require("catppuccin.palettes").get_palette("frappe")
-    vim.api.nvim_set_hl(0, "myblue", { fg = palette.blue, default = false, force = true })
-    vim.api.nvim_set_hl(0, "mygreen", { fg = palette.teal, default = false, force = true })
-    vim.api.nvim_set_hl(0, "mymauve", { fg = palette.mauve, default = false, force = true })
-    vim.api.nvim_set_hl(0, "mypeach", { fg = palette.rosewater, default = false, force = true })
-    vim.api.nvim_set_hl(0, "myyellow", { fg = palette.rosewater, default = false, force = true })
-    vim.api.nvim_set_hl(0, "myred", { fg = palette.flamingo, bg = palette.mantle, default = false, force = true })
-    local his = setmetatable({
-      ["n"] = "myblue",
-      ["i"] = "mygreen",
-      ["v"] = "mymauve",
-      ["V"] = "mymauve",
-      ["c"] = "mypeach",
-    }, {
-      __index = function()
-        return "MiniStatuslineFilename"
-      end,
-    })
-
-    local mode, mode_hl = MiniStatusline.section_mode({ trunc_width = 1020 })
-    local git = MiniStatusline.section_git({ trunc_width = 40 })
-    local diff = MiniStatusline.section_diff({ trunc_width = 25 })
-    local diagnostics = MiniStatusline.section_diagnostics({ trunc_width = 25 })
-    local lsp = MiniStatusline.section_lsp({ trunc_width = 25 })
-    local filename = MiniStatusline.section_filename({ trunc_width = 140 })
-    local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
-    local location = MiniStatusline.section_location({ trunc_width = 25 })
-    local search = MiniStatusline.section_searchcount({ trunc_width = 25 })
-
-    --   return MiniStatusline.combine_groups({
-    --     { hl = his[vim.fn.mode()], strings = { mode, " " } },
-    --     { hl = his[vim.fn.mode()], strings = { diff, diagnostics } },
-    --     "%<", -- Mark general truncate point
-    --     { hl = "MiniStatuslineFilename", strings = { filename } },
-    --     "%=", -- End left alignment
-    --     { hl = "MiniStatuslineFilename", strings = { lsp } },
-    --     -- { hl = "ministatuslinefileinfo", strings = { fileinfo } },
-    --     { hl = "myyellow", strings = { search, location } },
-    --   })
-    --
-    return MiniStatusline.combine_groups({
-      { hl = mode_hl, strings = { mode, " " } },
-      { hl = "MiniStatuslineDevinfo", strings = { diff, diagnostics } },
-      "%<", -- Mark general truncate point
-      { hl = "MiniStatuslineFilename", strings = { filename } },
-      "%=", -- End left alignment
-      { hl = "MiniStatuslineFilename", strings = { lsp } },
-      { hl = "MiniStatuslineFileinfo", strings = { fileinfo } },
-      { hl = mode_hl, strings = { search, location } },
-    })
-  end
-  require("mini.statusline").setup({
-    content = { active = statusline },
-  })
-end)
-
--- Tabline. Sets `:h 'tabline'` to show all listed buffers in a line at the top.
--- Buffers are ordered as they were created. Navigate with `[b` and `]b`.
-now(function()
-  require("mini.tabline").setup()
 end)
 
 -- Step two ===================================================================
@@ -352,6 +716,7 @@ later(function()
       miniclue.gen_clues.g(),
       miniclue.gen_clues.marks(),
       miniclue.gen_clues.registers(),
+      miniclue.gen_clues.square_brackets(),
       -- This creates a submode for window resize mappings. Try the following:
       -- - Press `<C-w>s` to make a window split.
       -- - Press `<C-w>+` to increase height. Clue window still shows clues as if
@@ -363,29 +728,29 @@ later(function()
     },
     -- Explicitly opt-in for set of common keys to trigger clue window
     triggers = {
-      { mode = 'n', keys = '<Leader>' }, -- Leader triggers
-      { mode = 'x', keys = '<Leader>' },
-      { mode = 'n', keys = '\\' },       -- mini.basics
-      { mode = 'n', keys = '[' },        -- mini.bracketed
-      { mode = 'n', keys = ']' },
-      { mode = 'x', keys = '[' },
-      { mode = 'x', keys = ']' },
-      { mode = 'i', keys = '<C-x>' },    -- Built-in completion
-      { mode = 'n', keys = 'g' },        -- `g` key
-      { mode = 'x', keys = 'g' },
-      { mode = 'n', keys = "'" },        -- Marks
-      { mode = 'n', keys = '`' },
-      { mode = 'x', keys = "'" },
-      { mode = 'x', keys = '`' },
-      { mode = 'n', keys = '"' },        -- Registers
-      { mode = 'x', keys = '"' },
-      { mode = 'i', keys = '<C-r>' },
-      { mode = 'c', keys = '<C-r>' },
-      { mode = 'n', keys = '<C-w>' },    -- Window commands
-      { mode = 'n', keys = 'z' },        -- `z` key
-      { mode = 'x', keys = 'z' },
+      { mode = { 'n', 'x' }, keys = '<Leader>' }, -- Leader triggers
+      { mode = 'n',          keys = '\\' },       -- mini.basics
+      { mode = { 'n', 'x' }, keys = '[' },        -- mini.bracketed
+      { mode = { 'n', 'x' }, keys = ']' },
+      { mode = 'i',          keys = '<C-x>' },    -- Built-in completion
+      { mode = { 'n', 'x' }, keys = 'g' },        -- `g` key
+      { mode = { 'n', 'x' }, keys = "'" },        -- Marks
+      { mode = { 'n', 'x' }, keys = '`' },
+      { mode = { 'n', 'x' }, keys = '"' },        -- Registers
+      { mode = { 'i', 'c' }, keys = '<C-r>' },
+      { mode = 'n',          keys = '<C-w>' },    -- Window commands
+      { mode = { 'n', 'x' }, keys = 's' },        -- `s` key (mini.surround, etc.)
+      { mode = { 'n', 'x' }, keys = 'z' },        -- `z` key
     },
   })
+end)
+
+-- Command line tweaks. Improves command line editing with:
+-- - Autocompletion. Basically an automated `:h cmdline-completion`.
+-- - Autocorrection of words as-you-type. Like `:W`->`:w`, `:lau`->`:lua`, etc.
+-- - Autopeek command range (like line number at the start) as-you-type.
+later(function()
+  require("mini.cmdline").setup()
 end)
 
 -- Tweak and save any color scheme. Contains utility functions to work with
@@ -415,37 +780,6 @@ later(function()
   require("mini.comment").setup()
 end)
 
--- Completion and signature help. Implements async "two stage" autocompletion:
--- - Based on attached LSP servers that support completion.
--- - Fallback (based on built-in keyword completion) if there is no LSP candidates.
---
--- Example usage in Insert mode with attached LSP:
--- - Start typing text that should be recognized by LSP (like variable name).
--- - After 100ms a popup menu with candidates appears.
--- - Press `<Tab>` / `<S-Tab>` to navigate down/up the list. These are set up
---   in 'mini.keymap'. You can also use `<C-n>` / `<C-p>`.
--- - During navigation there is an info window to the right showing extra info
---   that the LSP server can provide about the candidate. It appears after the
---   candidate stays selected for 100ms. Use `<C-f>` / `<C-b>` to scroll it.
--- - Navigating to an entry also changes buffer text. If you are happy with it,
---   keep typing after it. To discard completion completely, press `<C-e>`.
--- - After pressing special trigger(s), usually `(`, a window appears that shows
---   the signature of the current function/method. It gets updated as you type
---   showing the currently active parameter.
---
--- Example usage in Insert mode without an attached LSP or in places not
--- supported by the LSP (like comments):
--- - Start typing a word that is present in current or opened buffers.
--- - After 100ms popup menu with candidates appears.
--- - Navigate with `<Tab>` / `<S-Tab>` or `<C-n>` / `<C-p>`. This also updates
---   buffer text. If happy with choice, keep typing. Stop with `<C-e>`.
---
--- It also works with snippet candidates provided by LSP server. Best experience
--- when paired with 'mini.snippets' (which is set up in this file).
-later(function()
-  require("mini.fuzzy").setup()
-end)
-
 -- Autohighlight word under cursor with a customizable delay.
 -- Word boundaries are defined based on `:h 'iskeyword'` option.
 --
@@ -471,51 +805,6 @@ later(function()
   require("mini.diff").setup()
 end)
 
--- Navigate and manipulate file system
---
--- Navigation is done using column view (Miller columns) to display nested
--- directories, they are displayed in floating windows in top left corner.
---
--- Manipulate files and directories by editing text as regular buffers.
---
--- Example usage:
--- - `<Leader>ed` - open current working directory
--- - `<Leader>ef` - open directory of current file (needs to be present on disk)
---
--- Basic navigation:
--- - `l` - go in entry at cursor: navigate into directory or open file
--- - `h` - go out of focused directory
--- - Navigate window as any regular buffer
--- - Press `g?` inside explorer to see more mappings
---
--- Basic manipulation:
--- - After any following action, press `=` in Normal mode to synchronize, read
---   carefully about actions, press `y` or `<CR>` to confirm
--- - New entry: press `o` and type its name; end with `/` to create directory
--- - Rename: press `C` and type new name
--- - Delete: type `dd`
--- - Move/copy: type `dd`/`yy`, navigate to target directory, press `p`
---
--- See also:
--- - `:h MiniFiles-navigation` - more details about how to navigate
--- - `:h MiniFiles-manipulation` - more details about how to manipulate
--- - `:h MiniFiles-examples` - examples of common setups
-later(function()
-  -- Enable directory/file preview
-  require("mini.files").setup({ windows = { preview = true } })
-
-  -- Add common bookmarks for every explorer. Example usage inside explorer:
-  -- - `'c` to navigate into your config directory
-  -- - `g?` to see available bookmarks
-  local add_marks = function()
-    MiniFiles.set_bookmark("c", vim.fn.stdpath("config"), { desc = "Config" })
-    local minideps_plugins = vim.fn.stdpath("data") .. "/site/pack/deps/opt"
-    MiniFiles.set_bookmark("p", minideps_plugins, { desc = "Plugins" })
-    MiniFiles.set_bookmark("w", vim.fn.getcwd, { desc = "Working directory" })
-  end
-  _G.Config.new_autocmd("User", "MiniFilesExplorerOpen", add_marks, "Add bookmarks")
-end)
-
 -- Git integration for more straightforward Git actions based on Neovim's state.
 -- It is not meant as a fully featured Git client, only to provide helpers that
 -- integrate better with Neovim. Example usage:
@@ -538,6 +827,23 @@ end)
 --
 -- See also:
 -- - `:h MiniHipatterns-examples` - examples of common setups
+-- later(function()
+--   local hipatterns = require('mini.hipatterns')
+--   local hi_words = MiniExtra.gen_highlighter.words
+--   hipatterns.setup({
+--     highlighters = {
+--       -- Highlight a fixed set of common words. Will be highlighted in any place,
+--       -- not like "only in comments".
+--       fixme = hi_words({ 'FIXME', 'Fixme', 'fixme' }, 'MiniHipatternsFixme'),
+--       hack = hi_words({ 'HACK', 'Hack', 'hack' }, 'MiniHipatternsHack'),
+--       todo = hi_words({ 'TODO', 'Todo', 'todo' }, 'MiniHipatternsTodo'),
+--       note = hi_words({ 'NOTE', 'Note', 'note' }, 'MiniHipatternsNote'),
+--
+--       -- Highlight hex color string (#aabbcc) with that color as a background
+--       hex_color = hipatterns.gen_highlighter.hex_color(),
+--     },
+--   })
+-- end)
 
 -- Visualize and work with indent scope. It visualizes indent scope "at cursor"
 -- with animated vertical line. Provides relevant motions and textobjects.
@@ -626,9 +932,9 @@ later(function()
   -- Map built-in navigation characters to force map refresh
   for _, key in ipairs({ "n", "N", "*", "#" }) do
     local rhs = key
-      -- Also open enough folds when jumping to the next match
-      .. "zv"
-      .. "<Cmd>lua MiniMap.refresh({}, { lines = false, scrollbar = false })<CR>"
+        -- Also open enough folds when jumping to the next match
+        .. "zv"
+        .. "<Cmd>lua MiniMap.refresh({}, { lines = false, scrollbar = false })<CR>"
     vim.keymap.set("n", key, rhs)
   end
 end)
@@ -718,7 +1024,113 @@ end)
 --   one of `<Leader>f` mappings defined in 'plugin/20_keymaps.lua'
 later(function()
   require("mini.pick").setup()
+
+  local pick = require('mini.pick')
+
+  pick.setup({
+    options = {
+      content_from_bottom = false,
+      use_cache = true,
+    },
+    window = {
+      -- Telescope-like centered window
+      config = function()
+        local height = math.floor(0.618 * vim.o.lines)
+        local width = math.floor(0.618 * vim.o.columns)
+        return {
+          anchor = 'NW',
+          height = height,
+          width = width,
+          row = math.floor(0.5 * (vim.o.lines - height)),
+          col = math.floor(0.5 * (vim.o.columns - width)),
+          border = 'solid',
+        }
+      end,
+      -- Telescope uses a wider prompt indicator
+      prompt_prefix = '> ',
+      prompt_caret = '▏',
+    },
+  })
+
+  -- Telescope-like highlight groups
+  local hl = function(name, opts) vim.api.nvim_set_hl(0, name, opts) end
+
+  hl('MiniPickMatchCurrent', { link = 'CursorLine' })
+  hl('MiniPickMatchMarked', { link = 'Visual' })
+  hl('MiniPickMatchRanges', { fg = '#e0af68', bold = true }) -- Telescope match highlight
+  hl('MiniPickPreviewLine', { link = 'CursorLine' })
+  hl('MiniPickPreviewRegion', { link = 'IncSearch' })
+  hl('MiniPickHeader', { link = 'DiagnosticInfo' })
 end)
+
+-- Manage and expand snippets (templates for a frequently used text).
+-- Typical workflow is to type snippet's (configurable) prefix and expand it
+-- into a snippet session.
+--
+-- How to manage snippets:
+-- - 'mini.snippets' itself doesn't come with preconfigured snippets. Instead there
+--   is a flexible system of how snippets are prepared before expanding.
+--   They can come from pre-defined path on disk, 'snippets/' directories inside
+--   config or plugins, defined inside `setup()` call directly.
+-- - This config, however, does come with snippet configuration:
+--     - 'snippets/global.json' is a file with global snippets that will be
+--       available in any buffer
+--     - 'after/snippets/lua.json' defines personal snippets for Lua language
+--     - 'friendly-snippets' plugin configured in 'plugin/40_plugins.lua' provides
+--       a collection of language snippets
+--
+-- How to expand a snippet in Insert mode:
+-- - If you know snippet's prefix, type it as a word and press `<C-j>`. Snippet's
+--   body should be inserted instead of the prefix.
+-- - If you don't remember snippet's prefix, type only part of it (or none at all)
+--   and press `<C-j>`. It should show picker with all snippets that have prefixes
+--   matching typed characters (or all snippets if none was typed).
+--   Choose one and its body should be inserted instead of previously typed text.
+--
+-- How to navigate during snippet session:
+-- - Snippets can contain tabstops - places for user to interactively adjust text.
+--   Each tabstop is highlighted depending on session progression - whether tabstop
+--   is current, was or was not visited. If tabstop doesn't yet have text, it is
+--   visualized with special "ghost" inline text: • and ∎ by default.
+-- - Type necessary text at current tabstop and navigate to next/previous one
+--   by pressing `<C-l>` / `<C-h>`.
+-- - Repeat previous step until you reach special final tabstop, usually denoted
+--   by ∎ symbol. If you spotted a mistake in an earlier tabstop, navigate to it
+--   and return back to the final tabstop.
+-- - To end a snippet session when at final tabstop, keep typing or go into
+--   Normal mode. To force end snippet session, press `<C-c>`.
+--
+-- See also:
+-- - `:h MiniSnippets-overview` - overview of how module works
+-- - `:h MiniSnippets-examples` - examples of common setups
+-- - `:h MiniSnippets-session` - details about snippet session
+-- - `:h MiniSnippets.gen_loader` - list of available loaders
+-- later(function()
+--   -- Define language patterns to work better with 'friendly-snippets'
+--   local latex_patterns = { 'latex/**/*.json', '**/latex.json' }
+--   local lang_patterns = {
+--     tex = latex_patterns,
+--     plaintex = latex_patterns,
+--     -- Recognize special injected language of markdown tree-sitter parser
+--     markdown_inline = { 'markdown.json' },
+--   }
+--
+--   local snippets = require('mini.snippets')
+--   local config_path = vim.fn.stdpath('config')
+--   snippets.setup({
+--     snippets = {
+--       -- Always load 'snippets/global.json' from config directory
+--       snippets.gen_loader.from_file(config_path .. '/snippets/global.json'),
+--       -- Load from 'snippets/' directory of plugins, like 'friendly-snippets'
+--       snippets.gen_loader.from_lang({ lang_patterns = lang_patterns }),
+--     },
+--   })
+--
+--   -- By default snippets available at cursor are not shown as candidates in
+--   -- 'mini.completion' menu. This requires a dedicated in-process LSP server
+--   -- that will provide them. To have that, uncomment next line (use `gcc`).
+--   -- MiniSnippets.start_lsp_server()
+-- end)
 
 -- Split and join arguments (regions inside brackets between allowed separators).
 -- It uses Lua patterns to find arguments, which means it works in comments and
@@ -758,7 +1170,33 @@ end)
 -- - `:h MiniSurround-surrounding-specification` - examples of custom surroundings
 -- - `:h MiniSurround-vim-surround-config` - alternative set of action mappings
 later(function()
-  require("mini.surround").setup()
+  require("mini.surround").setup({
+    custom_surroundings = {
+      e = {
+        input = { '\\begin%{[^}]*%}', '\\end%{[^}]*%}' },
+        output = function()
+          local env = MiniInput.get({ prompt = 'Environment: ', scope = 'cursor', })
+          if env == '' then return nil end
+          if env == nil then return nil end
+          return {
+            left  = '\\begin{' .. env .. '}\n',
+            right = '\n\\end{' .. env .. '}',
+          }
+        end,
+      },
+      f = {
+        input = { '\\%a+{', '}' },
+        output = function()
+          local fn = MiniInput.get({ prompt = 'Command: ', scope = 'cursor', })
+          if fn == '' then return nil end
+          if fn == nil then return nil end
+          return { left = '\\' .. fn .. '{', right = '}' }
+        end,
+      },
+
+    },
+  }
+  )
 end)
 
 -- Highlight and remove trailspace. Temporarily stops highlighting in Insert mode
@@ -783,12 +1221,19 @@ end)
 later(function()
   require("mini.visits").setup()
 end)
+later(function()
+  require("mini.fuzzy").setup()
+end)
+later(function()
+  require("mini.input").setup()
+end)
 
--- later(function()
---   add("nvim-mini/mini.cmdline")
---   require("mini.cmdline").setup()
--- end)
--- -- Not mentioned here, but can be useful:
--- - 'mini.doc' - needed only for plugin developers.
--- - 'mini.fuzzy' - not really needed on a daily basis.
--- - 'mini.test' - needed only for plugin developers.
+
+now(function()
+  require("statuscolumn.statuscolumn").setup()
+  vim.api.nvim_set_hl(0, 'MiniStatuscolumnDimCursor', { link = 'CursorLineNr' })
+
+  -- vim.o.foldcolumn = '1'
+  vim.cmd('set fillchars+=foldsep:\\  fillchars+=foldopen:🯘 fillchars+=foldclose:🮥')
+  if vim.fn.has('nvim-0.12') == 1 then vim.cmd('set fillchars+=foldinner:\\ ') end
+end)

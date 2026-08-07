@@ -1,3 +1,6 @@
+local add = vim.pack.add
+local now_if_args, later = Config.now_if_args, Config.later
+
 local function open_lazygit()
 	-- Get dimensions
 	local width = vim.o.columns
@@ -40,5 +43,5 @@ local function setup()
 	vim.keymap.set("n", "<C-g>", open_lazygit, { desc = "Open Lazygit (float)" })
 end
 
-MiniDeps.later(setup)
+later(setup)
 
