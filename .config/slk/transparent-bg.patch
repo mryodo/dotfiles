@@ -1,0 +1,38 @@
+diff --git a/internal/ui/messages/blockkit/color.go b/internal/ui/messages/blockkit/color.go
+index 99da6b9..b11c2eb 100644
+--- a/internal/ui/messages/blockkit/color.go
++++ b/internal/ui/messages/blockkit/color.go
+@@ -7,6 +7,8 @@ import (
+ 	"image/color"
+ 	"regexp"
+ 
++	"charm.land/lipgloss/v2"
++
+ 	"github.com/gammons/slk/internal/ui/styles"
+ )
+ 
+@@ -44,6 +46,9 @@ func ResolveAttachmentColor(c string) string {
+ // has no String method and whose %v formatting ("{r g b a}") is not
+ // re-parseable by lipgloss.
+ func colorString(c color.Color) string {
++	if _, ok := c.(lipgloss.NoColor); ok {
++		return "" // transparent ("none") stays transparent
++	}
+ 	r, g, b, _ := c.RGBA()
+ 	// RGBA returns 16-bit per channel; shift down to 8-bit.
+ 	return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
+diff --git a/internal/ui/messages/render.go b/internal/ui/messages/render.go
+index a82fdee..9cca426 100644
+--- a/internal/ui/messages/render.go
++++ b/internal/ui/messages/render.go
+@@ -521,6 +521,10 @@ func bgANSIFor(c color.Color) string {
+ 	case ansi.IndexedColor:
+ 		return fmt.Sprintf("\x1b[48;5;%dm", int(v))
+ 	}
++	if _, ok := c.(lipgloss.NoColor); ok {
++		// Transparent theme color ("none"): use the terminal's default bg.
++		return "\x1b[49m"
++	}
+ 	r, g, b, _ := c.RGBA()
+ 	return fmt.Sprintf("\x1b[48;2;%d;%d;%dm", r>>8, g>>8, b>>8)
+ }

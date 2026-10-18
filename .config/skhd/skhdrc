@@ -1,0 +1,11 @@
+# skhd config — app launchers that OmniWM can't bind itself
+# (mirrors the bindings rift has natively via its `exec` command)
+
+alt - return -> : pgrep -xq ghostty || open -a Ghostty.app
+shift + alt - return : /Applications/kitty.app/Contents/MacOS/kitty --single-instance
+alt - 0x29 : open ~
+# alt - z : hud launcher
+# alt + shift - m : hud messages
+
+# Toggle Ghostty light/dark theme (Ghostty keybinds can't run scripts)
+ctrl + alt - t : ~/.config/ghostty/toggle-theme.sh

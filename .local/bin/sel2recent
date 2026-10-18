@@ -1,0 +1,2 @@
+#! /bin/zsh
+kitten @ send-text --match "recent:1" "`pbpaste`\r"

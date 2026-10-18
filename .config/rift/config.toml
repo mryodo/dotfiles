@@ -339,9 +339,12 @@ workspace_names = [
 #
 # By default there are no app rules; add or uncomment rules below as needed.
 app_rules = [
+    { app_name = "Safari", workspace = "web", floating = true },
+    { app_name = "Mail", workspace = "mail", floating = true, position = { x = 0.5, y = 0.5 } },
+    { app_name = "Calendar", workspace = "mail", floating = true, position = { x = 0.5, y = 0.5 } },
+    { app_name = "Fantastical", workspace = "mail", floating = true, position = { x = 0.5, y = 0.5 } },
+    { app_name = "Reminders", workspace = "todo", floating = true, position = { x = 0.5, y = 0.5 } },
     { app_name = "Finder", floating = true },
-    { app_name = "Mail",  floating = true },
-    { app_name = "Calendar",  floating = true },
     { app_name = "System Settings", floating = true },
     { app_name = "PrimeVideo", floating = true },
 ]
@@ -477,7 +480,7 @@ comb1 = "Alt + Shift"
 # this will show the mission control view shown in the readme
 "Alt + Ctrl + M" = "show_mission_control_all"
 
-"Alt + Enter" = { "exec" = ["/bin/bash", "-c", "/Applications/kitty.app/Contents/MacOS/kitty --single-instance --instance-group=main"] }
+"Alt + Enter" = { "exec" = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance"] }
 # "Alt + Enter" = { "exec" = ["/bin/bash", "-c", "/Applications/Ghostty.app/Contents/MacOS/ghostty"] }
 
 "Alt + Semicolon" = { "exec" = [ "/bin/bash", "-c", "open ." ] }
@@ -486,3 +489,9 @@ comb1 = "Alt + Shift"
 
 "Alt + Ctrl + S" = "serialize"
 "Alt + Ctrl + Q" = "save_and_exit"
+
+# Workaround for https://github.com/acsandmann/rift/issues/486: closing a window
+# (esp. via apps like Slack/Signal that don't tear down the AXWindow immediately)
+# can leave a stale tile reserved. Switching workspaces forces rift to re-check
+# and drop it, so this bounces to the last workspace and back to flush it.
+"Alt + Shift + R" = { "exec" = ["/bin/bash", "-c", "rift-cli execute workspace last; sleep 0.05; rift-cli execute workspace last"] }

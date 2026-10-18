@@ -1,0 +1,37 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
+
+# Yazi's UI chrome (cwd, tabs, status bar, borders, etc.) already uses named
+# ANSI colors ("blue", "cyan", "gray", ...) in the built-in theme-dark.toml /
+# theme-light.toml presets, so it inherits whatever 16-color palette the
+# terminal (kitty) defines — no override needed here for that part.
+#
+# The one place yazi *does* hardcode hex colors by default is the generic
+# icon fallback in [icon].conds (e.g. a plain blue "#03a9f4" for every
+# directory, white "#ffffff" for every regular file). That's what produces
+# the "always light blue folder" look regardless of your kitty theme. This
+# file replaces just those generic fallbacks with ANSI names so they track
+# color4/color2/color6/etc from whatever kitty theme is active.
+#
+# Per-extension/per-app icon colors in [icon].dirs/files/exts (python
+# yellow, rust tan, .git icon color, etc.) are left as shipped: those are
+# "brand" colors meant to stay recognizable across themes, the same way
+# nvim-web-devicons or eza --icons behave.
+
+[icon]
+conds = [
+	# Special files
+	{ if = "orphan", text = "" },
+	{ if = "link", text = "", fg = "cyan" },
+	{ if = "block", text = "", fg = "yellow" },
+	{ if = "char", text = "", fg = "yellow" },
+	{ if = "fifo", text = "", fg = "yellow" },
+	{ if = "sock", text = "", fg = "yellow" },
+	{ if = "sticky", text = "", fg = "yellow" },
+	{ if = "dummy", text = "", fg = "red" },
+
+	# Fallback
+	{ if = "dir & hovered", text = "", fg = "blue" },
+	{ if = "dir", text = "", fg = "blue" },
+	{ if = "exec", text = "", fg = "green" },
+	{ if = "!dir", text = "" },
+]

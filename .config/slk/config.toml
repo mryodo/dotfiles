@@ -1,0 +1,16 @@
+# COMPiLE Lab
+[workspaces.compile-lab]
+theme = "koda-dark"
+version_ts = "1792252660"
+team_id = "T03QDTAGA11"
+
+# Netsci@RWTH
+[workspaces.netsci-rwth]
+sidebar_width = 20
+theme = "koda-dark"
+version_ts = "1792252660"
+team_id = "T01A0HHP5QX"
+
+
+[appearance]
+theme = "koda-dark"

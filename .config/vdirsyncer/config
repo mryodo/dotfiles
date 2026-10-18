@@ -1,0 +1,20 @@
+[general]
+status_path = "~/.vdirsyncer/status/"
+
+[pair reminders]
+a = "icloud"
+b = "local"
+collections = ["from a"]
+
+[storage icloud]
+type = "caldav"
+url = "https://caldav.icloud.com/"
+username = "a.s.savostyanov@gmail.com"
+
+# Use an app-specific password
+password.fetch = ["command", "security", "find-generic-password", "-s", "vdirsyncer", "-w"]
+
+[storage local]
+type = "filesystem"
+path = "~/.local/share/calendars/"
+fileext = ".ics"

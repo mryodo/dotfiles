@@ -1,0 +1,285 @@
+{
+  "$schema": "https://opencode.ai/theme.json",
+
+  "defs": {
+    "dark-bg": "#101010",
+    "dark-fg": "#b0b0b0",
+    "dark-dim": "#474747",
+    "dark-line": "#272727",
+    "dark-keyword": "#777777",
+    "dark-comment": "#50585d",
+    "dark-white": "#ffffff",
+    "dark-const": "#d9ba73",
+    "dark-blue": "#458ee6",
+    "dark-info": "#8ebeec",
+    "dark-green": "#86cd82",
+    "dark-danger": "#ff7676",
+    "dark-cyan": "#5abfb5",
+
+    "light-bg": "#faf9f5",
+    "light-fg": "#101010",
+    "light-dim": "#cccccc",
+    "light-line": "#ebebeb",
+    "light-keyword": "#666666",
+    "light-comment": "#969ba5",
+    "light-black": "#000000",
+    "light-green": "#407f00",
+    "light-gold": "#b07700",
+    "light-blue": "#0253be",
+    "light-red": "#ca0043",
+    "light-cyan": "#007d7d"
+  },
+
+  "theme": {
+    "primary": {
+      "dark": "dark-blue",
+      "light": "light-blue"
+    },
+
+    "secondary": {
+      "dark": "dark-info",
+      "light": "light-blue"
+    },
+
+    "accent": {
+      "dark": "dark-white",
+      "light": "light-black"
+    },
+
+    "error": {
+      "dark": "dark-danger",
+      "light": "light-red"
+    },
+
+    "warning": {
+      "dark": "dark-const",
+      "light": "light-gold"
+    },
+
+    "success": {
+      "dark": "dark-green",
+      "light": "light-green"
+    },
+
+    "info": {
+      "dark": "dark-info",
+      "light": "light-blue"
+    },
+
+    "text": {
+      "dark": "dark-fg",
+      "light": "light-fg"
+    },
+
+    "textMuted": {
+      "dark": "dark-comment",
+      "light": "light-comment"
+    },
+
+    "background": {
+      "dark": "dark-bg",
+      "light": "light-bg"
+    },
+
+    "backgroundPanel": {
+      "dark": "dark-bg",
+      "light": "light-bg"
+    },
+
+    "backgroundElement": {
+      "dark": "dark-line",
+      "light": "light-line"
+    },
+
+    "border": {
+      "dark": "dark-line",
+      "light": "light-dim"
+    },
+
+    "borderActive": {
+      "dark": "dark-white",
+      "light": "light-black"
+    },
+
+    "borderSubtle": {
+      "dark": "dark-line",
+      "light": "light-line"
+    },
+
+    "diffAdded": {
+      "dark": "dark-green",
+      "light": "light-green"
+    },
+
+    "diffRemoved": {
+      "dark": "dark-danger",
+      "light": "light-red"
+    },
+
+    "diffContext": {
+      "dark": "dark-dim",
+      "light": "light-dim"
+    },
+
+    "diffHunkHeader": {
+      "dark": "dark-blue",
+      "light": "light-blue"
+    },
+
+    "diffHighlightAdded": {
+      "dark": "dark-green",
+      "light": "light-green"
+    },
+
+    "diffHighlightRemoved": {
+      "dark": "dark-danger",
+      "light": "light-red"
+    },
+
+    "diffAddedBg": {
+      "dark": "#182018",
+      "light": "#edf5e9"
+    },
+
+    "diffRemovedBg": {
+      "dark": "#241616",
+      "light": "#f9e9ed"
+    },
+
+    "diffContextBg": {
+      "dark": "dark-bg",
+      "light": "light-bg"
+    },
+
+    "diffLineNumber": {
+      "dark": "dark-dim",
+      "light": "light-comment"
+    },
+
+    "diffAddedLineNumberBg": {
+      "dark": "#182018",
+      "light": "#edf5e9"
+    },
+
+    "diffRemovedLineNumberBg": {
+      "dark": "#241616",
+      "light": "#f9e9ed"
+    },
+
+    "markdownText": {
+      "dark": "dark-fg",
+      "light": "light-fg"
+    },
+
+    "markdownHeading": {
+      "dark": "dark-white",
+      "light": "light-black"
+    },
+
+    "markdownLink": {
+      "dark": "dark-info",
+      "light": "light-blue"
+    },
+
+    "markdownLinkText": {
+      "dark": "dark-blue",
+      "light": "light-blue"
+    },
+
+    "markdownCode": {
+      "dark": "dark-green",
+      "light": "light-green"
+    },
+
+    "markdownBlockQuote": {
+      "dark": "dark-comment",
+      "light": "light-comment"
+    },
+
+    "markdownEmph": {
+      "dark": "dark-const",
+      "light": "light-gold"
+    },
+
+    "markdownStrong": {
+      "dark": "dark-white",
+      "light": "light-black"
+    },
+
+    "markdownHorizontalRule": {
+      "dark": "dark-dim",
+      "light": "light-dim"
+    },
+
+    "markdownListItem": {
+      "dark": "dark-info",
+      "light": "light-blue"
+    },
+
+    "markdownListEnumeration": {
+      "dark": "dark-cyan",
+      "light": "light-cyan"
+    },
+
+    "markdownImage": {
+      "dark": "dark-info",
+      "light": "light-blue"
+    },
+
+    "markdownImageText": {
+      "dark": "dark-cyan",
+      "light": "light-cyan"
+    },
+
+    "markdownCodeBlock": {
+      "dark": "dark-fg",
+      "light": "light-fg"
+    },
+
+    "syntaxComment": {
+      "dark": "dark-comment",
+      "light": "light-comment"
+    },
+
+    "syntaxKeyword": {
+      "dark": "dark-keyword",
+      "light": "light-keyword"
+    },
+
+    "syntaxFunction": {
+      "dark": "dark-white",
+      "light": "light-black"
+    },
+
+    "syntaxVariable": {
+      "dark": "dark-fg",
+      "light": "light-fg"
+    },
+
+    "syntaxString": {
+      "dark": "dark-white",
+      "light": "light-green"
+    },
+
+    "syntaxNumber": {
+      "dark": "dark-const",
+      "light": "light-gold"
+    },
+
+    "syntaxType": {
+      "dark": "dark-keyword",
+      "light": "light-keyword"
+    },
+
+    "syntaxOperator": {
+      "dark": "dark-keyword",
+      "light": "#3d3d3d"
+    },
+
+    "syntaxPunctuation": {
+      "dark": "dark-fg",
+      "light": "light-fg"
+    }
+  }
+}
+

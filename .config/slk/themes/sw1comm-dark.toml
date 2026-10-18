@@ -1,0 +1,21 @@
+# background/surface_dark are rewritten by launch.sh to the terminal bg; ghostty background-opacity-cells makes them see-through.
+name = "sw1comm-dark"
+
+[colors]
+background = "#0F131A"
+surface_dark = "#0F131A"
+surface = "0"
+text = "7"
+text_muted = "8"
+border = "8"
+primary = "4"
+accent = "6"
+warning = "3"
+error = "1"
+selection_background = "8"
+selection_foreground = "15"
+selection_bg_focused = "8"
+selection_bg_unfocused = "0"
+compose_insert_bg = "0"
+search_highlight_bg = "3"
+search_highlight_fg = "0"
