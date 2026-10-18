@@ -518,9 +518,7 @@ alias ':q'='[ -n "$TMUX" ] && tmux kill-session -t $(tmux display-message -p "#S
 alias dday='date +"%Y.%m.%d - " | copy ; date +"%Y.%m.%d"'
 alias week='date +%V'
 
-eval "$(zoxide init zsh)"
 eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
 
 alias v="nvim"
 alias vim="nvim"

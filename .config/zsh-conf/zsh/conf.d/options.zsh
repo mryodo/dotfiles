@@ -216,7 +216,7 @@ zstyle ':completion:*:*:*:*:warnings' format \
 local -a init_tools=(
     "starship  : starship init zsh   : immediate" # Prompt
     "dircolors : dircolors -b        : immediate" # Colors
-    "zoxide    : zoxide init zsh     : defer"     # Smart cd
+    "zoxide    : zoxide init --cmd cd zsh : defer"  # Smart cd (replaces cd)
     "atuin     : atuin init zsh      : defer"     # Shell History
     "but       : but completions zsh : defer"     # GitButler
 )
