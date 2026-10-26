@@ -1,5 +1,5 @@
 # Mirrors ~/.config/kitty/kitty.conf. Themes in ./themes are converted from kitty/*.conf.
-theme = koda-dark.conf
+theme = sw1comm.conf
 
 # Font
 # font-family = "ZedMono Nerd Font Mono"
@@ -7,17 +7,20 @@ theme = koda-dark.conf
 # font-style-bold = "Extended Bold"
 # font-style-italic = "Extended Italic"
 # font-style-bold-italic = "Extended Bold Oblique"
-font-family = "Paper Mono"
-font-style = Light
+# font-family = "Paper Mono"
+font-family = "Maple Mono NF CN"
+font-style-italic = "Light Italic"
+font-style = "Light"
 font-feature = calt
-font-feature = ss01
-# font-feature = ss02
-font-feature = ss03
-font-feature = ss04
-font-feature = cv01
+#font-feature = ss01
+#font-feature = ss02
+#font-feature = ss03
+#font-feature = ss04
+#font-feature = cv01
 font-feature = zero
+#font-feature = cv04
 font-size = 15
-adjust-cell-height = 10%
+#adjust-cell-height = 10%
 
 # Window
 background-opacity = 0.8
@@ -27,6 +30,10 @@ background-opacity-cells = true
 background-blur-radius = 32
 window-padding-x = 14
 window-padding-y = 14
+# spread leftover (non-cell-multiple) pixels evenly and paint them with the app bg,
+# otherwise a tiled/maximized window shows a blank strip at the bottom
+window-padding-balance = true
+window-padding-color = extend
 window-width = 82
 window-height = 24
 window-save-state = never
