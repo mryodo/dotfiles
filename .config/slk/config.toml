@@ -1,14 +1,14 @@
 # COMPiLE Lab
 [workspaces.compile-lab]
 theme = "ayugloom"
-version_ts = "1792976251"
+version_ts = "1793351255"
 team_id = "T03QDTAGA11"
 
 # Netsci@RWTH
 [workspaces.netsci-rwth]
 sidebar_width = 20
 theme = "ayugloom"
-version_ts = "1792976251"
+version_ts = "1793351255"
 team_id = "T01A0HHP5QX"
 
 

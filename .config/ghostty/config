@@ -1,5 +1,5 @@
 # Mirrors ~/.config/kitty/kitty.conf. Themes in ./themes are converted from kitty/*.conf.
-theme = sw1comm.conf
+theme = minischeme2-dark.conf
 
 # Font
 # font-family = "ZedMono Nerd Font Mono"
@@ -30,10 +30,10 @@ background-opacity-cells = true
 background-blur-radius = 32
 window-padding-x = 14
 window-padding-y = 14
-# spread leftover (non-cell-multiple) pixels evenly and paint them with the app bg,
-# otherwise a tiled/maximized window shows a blank strip at the bottom
-window-padding-balance = true
-window-padding-color = extend
+# spread leftover (non-cell-multiple) pixels evenly; padding uses the terminal bg
+# ("extend" stretched nvim's statusline/tabline bg into the padding → fat bars)
+# window-padding-balance = true
+# window-padding-color = background
 window-width = 82
 window-height = 24
 window-save-state = never

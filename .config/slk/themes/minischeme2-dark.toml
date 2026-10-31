@@ -1,0 +1,21 @@
+# echasnovski minischeme2, dark. background/surface_dark = "none": slk paints no bg, so the terminal's own transparency shows through.
+name = "minischeme2-dark"
+
+[colors]
+background = "none"
+surface_dark = "none"
+surface = "#020f19"
+text = "#d5d7c0"
+text_muted = "#91937d"
+border = "#435562"
+primary = "#a1ddff"
+accent = "#94e6e5"
+warning = "#e0d699"
+error = "#ffc0c4"
+selection_background = "#253642"
+selection_foreground = "#d5d7c0"
+selection_bg_focused = "#253642"
+selection_bg_unfocused = "#020f19"
+compose_insert_bg = "#020f19"
+search_highlight_bg = "#a1ddff"
+search_highlight_fg = "#081823"

@@ -18,6 +18,7 @@ clone reminders-tui   ~/reminders-tui feat/vim-insert-mode
 clone apple-music-tui ~/apple-music-tui
 clone slk             ~/slk koda
 clone rwth.nvim       ~/rwth.nvim
+clone zen-config      ~/zen-config
 
 mkdir -p ~/.local/bin
 (cd ~/amtui         && go build -o ~/.local/bin/amtui .)
@@ -33,4 +34,5 @@ Manual steps left:
   - secrets not in repo: ~/.config/{vibez/config.json,webex-tui/client.yml,apple-music-tui/media-user-token}
   - ~/.local/bin/am (Apple Music CLI, installed by hand)
   - atuin login / gh auth login
+  - Zen: start once, install Sine, quit, then ~/zen-config/install.sh
 EOF

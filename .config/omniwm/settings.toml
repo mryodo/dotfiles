@@ -90,7 +90,7 @@ fingerCount = 3
 invertDirection = true
 mouseMoveModifierKey = "option"
 mouseResizeModifierKey = "option"
-overviewGestureEnabled = false
+overviewGestureEnabled = true
 overviewGestureFingerCount = 4
 scrollEnabled = true
 scrollModifierKey = "optionShift"
@@ -101,9 +101,9 @@ windowMoveEnabled = false
 windowMoveFingerCount = 4
 windowResizeEnabled = false
 windowResizeFingerCount = 4
-workspaceSwipeAxis = "vertical"
+workspaceSwipeAxis = "horizontal"
 workspaceSwipeEnabled = false
-workspaceSwipeFingerCount = 3
+workspaceSwipeFingerCount = 4
 
 [hiddenBar]
 enabled = false
@@ -266,8 +266,9 @@ minWidth = 574.0
 [[appRules]]
 bundleId = "app.zen-browser.zen"
 id = "1CF39647-F30D-4E76-9686-79B551F1B094"
-minHeight = 495.0
-minWidth = 500.0
+layout = "float"
+minHeight = 220.0
+minWidth = 574.0
 
 [[appRules]]
 bundleId = "org.mozilla.firefox"

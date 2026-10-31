@@ -1,0 +1,21 @@
+# sainnhe/everforest dark medium. background/surface_dark = "none": slk paints no bg, so the terminal's own transparency shows through.
+name = "everforest-dark"
+
+[colors]
+background = "none"
+surface_dark = "none"
+surface = "none"
+text = "#d3c6aa"
+text_muted = "#859289"
+border = "#7a8478"
+primary = "#a7c080"
+accent = "#83c092"
+warning = "#dbbc7f"
+error = "#e67e80"
+selection_background = "#475258"
+selection_foreground = "#d3c6aa"
+selection_bg_focused = "#475258"
+selection_bg_unfocused = "none"
+compose_insert_bg = "none"
+search_highlight_bg = "#dbbc7f"
+search_highlight_fg = "#2d353b"
