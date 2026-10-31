@@ -1,0 +1,473 @@
+/* Safari-like Zen - chrome tweaks. Section numbers are the ones DEV.md cites. */
+
+/* 1. Gap between the window edge and the sidebar panel. Zen insets the panel by
+   half of this on the outer sides, so 14px is a 7px gap. :root on the selector
+   outranks a userChrome.css setting the same variable (DEV.md §8). */
+@media -moz-pref("mod.safari.sidebar-float") {
+  :root #navigator-toolbox {
+    --zen-compact-float: 14px !important;
+  }
+}
+
+/* 2. Corners. With the native window radius on (window-radius.uc.mjs publishes
+   it as --safari-window-radius) the panel's corner is concentric with the
+   window's: Apple's continuous curve, at the window radius minus the gap
+   (DEV.md §1 and §8). --zen-border-radius stays for everything else Zen rounds
+   with it, and is the panel's radius where there is no native window radius. */
+@media -moz-pref("mod.safari.sidebar-radius") {
+  :root {
+    --zen-border-radius: 24px !important;
+  }
+
+  :root[safari-window-radius] #zen-toolbar-background {
+    &,
+    &::before,
+    &::after {
+      corner-shape: superellipse(1.744) !important;
+      border-radius: calc((var(--safari-window-radius) - var(--zen-compact-float) / 2) * 1.528665) !important;
+    }
+  }
+}
+
+/* 3. Inner padding, compact: Zen's own titlebar selector, per-side values. */
+@media -moz-pref("mod.safari.sidebar-padding") {
+  :root[zen-compact-mode="true"]:not([customizing]):not([inDOMFullscreen="true"]) {
+    @media -moz-pref("zen.view.compact.hide-tabbar") or -moz-pref("zen.view.use-single-toolbar") {
+      &:not([zen-compact-animating]) {
+        & #navigator-toolbox:not([animate="true"]) #titlebar {
+          padding: 2px 8px 8px 8px !important;
+        }
+      }
+    }
+  }
+}
+
+/* 3b. The same inner padding pinned, on the toolbox, on top of the gap that
+   section 10 makes padding. Collapsed is section 10's. */
+@media -moz-pref("mod.safari.sidebar-padding") and -moz-pref("mod.safari.pinned-panel") {
+  :root:is(:not([zen-compact-mode="true"]), [zen-compact-animating]):not([customizing]):not([inDOMFullscreen="true"]) {
+    & #navigator-toolbox[zen-sidebar-expanded="true"] {
+      padding:
+        calc(var(--safari-pin-gap) + 2px)
+        calc(var(--safari-pin-gap) + 8px)
+        calc(var(--safari-pin-gap) + 8px)
+        calc(var(--safari-pin-gap) + 8px) !important;
+
+      padding-inline-end: 8px !important;
+
+      :root[zen-right-side="true"] & {
+        padding-inline-end: calc(var(--safari-pin-gap) + 8px) !important;
+        padding-inline-start: 8px !important;
+      }
+    }
+  }
+}
+
+/* 4. Zen's acrylic filter without its brightness(0.25), a dark-mode hardcode
+   (DEV.md §2). The transparency itself is Zen's own pref. */
+@media -moz-pref("zen.theme.acrylic-elements") and -moz-pref("mod.safari.acrylic-tune") {
+  #zen-toolbar-background {
+    backdrop-filter:
+      blur(24px)
+      saturate(150%) !important;
+  }
+}
+
+/* 5. Sidebar reveal, compact only: a damped-spring open (linear() sampled from
+   a damping ratio of 0.76) and an ease-in close, with the companions Zen syncs
+   by hand retimed alongside. DEV.md §4. */
+@media -moz-pref("mod.safari.sidebar-animation") {
+  :root {
+    --safari-open-time: 0.46s;
+    --safari-open-ease: linear(
+      0.0000 0%, 0.0149 2%, 0.0542 4%, 0.1110 6%, 0.1795 8%, 0.2549 10%,
+      0.3334 12%, 0.4120 14%, 0.4884 16%, 0.5611 18%, 0.6288 20%,
+      0.6908 22%, 0.7467 24%, 0.7965 26%, 0.8400 28%, 0.8777 30%,
+      0.9098 32%, 0.9367 34%, 0.9590 36%, 0.9771 38%, 0.9915 40%,
+      1.0027 42%, 1.0111 44%, 1.0172 46%, 1.0213 48%, 1.0239 50%,
+      1.0251 52%, 1.0254 54%, 1.0248 56%, 1.0237 58%, 1.0222 60%,
+      1.0204 62%, 1.0184 64%, 1.0164 66%, 1.0145 68%, 1.0125 70%,
+      1.0107 72%, 1.0090 74%, 1.0075 76%, 1.0061 78%, 1.0049 80%,
+      1.0038 82%, 1.0029 84%, 1.0021 86%, 1.0015 88%, 1.0009 90%,
+      1.0005 92%, 1.0001 94%, 0.9999 96%, 0.9997 98%, 1.0000 100%
+    );
+    --safari-close-time: 0.30s;
+    --safari-close-ease: cubic-bezier(0.45, 0, 0.7, 0.55);
+
+  }
+
+  /* Closing. Lower specificity than the opening rule, so that one wins while
+       the sidebar is revealed. */
+  :root[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]) {
+    transition:
+      left var(--safari-close-time) var(--safari-close-ease),
+      right var(--safari-close-time) var(--safari-close-ease),
+      visibility var(--safari-close-time) var(--safari-close-ease) !important;
+  }
+
+  :root[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]):not(:is(
+      [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+      [has-popup-menu], [movingtab], [zen-compact-mode-active]
+
+    /* #titlebar and the hidden-toolbar duration follow the close, or the contents
+         blank out mid-slide. */
+    )) #titlebar {
+    transition:
+      visibility var(--safari-close-time) var(--safari-close-ease) !important;
+  }
+
+  :root {
+    --zen-hidden-toolbar-transition-duration: var(--safari-close-time) !important;
+  }
+
+  :root[zen-compact-mode="true"] #navigator-toolbox:is(
+      [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+      [has-popup-menu], [movingtab], [zen-compact-mode-active]
+
+    /* Opening. visibility is left out so the panel is on screen for the whole slide. */
+    ):not([animate="true"]) {
+    transition:
+      left var(--safari-open-time) var(--safari-open-ease),
+      right var(--safari-open-time) var(--safari-open-ease) !important;
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]),
+    :root[zen-compact-mode="true"] #navigator-toolbox:is(
+        [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+        [has-popup-menu], [movingtab], [zen-compact-mode-active]
+      ):not([animate="true"]) {
+      transition:
+        left 0.12s ease-out,
+        right 0.12s ease-out,
+        visibility 0.12s ease-out !important;
+    }
+  }
+}
+
+/* 6. Liquid glass search field: gradient fill, a 1px outer gradient stroke drawn
+   by ::after (::before is Zen's), an inner glow in dark and a drop shadow in
+   light. The numbers are the ZenSidebar design's. DEV.md §11. */
+@media -moz-pref("mod.safari.glass-controls") {
+  :root {
+    --safari-edge: linear-gradient(
+      to right,
+      light-dark(rgba(0, 0, 0, 0.102), rgba(255, 255, 255, 0.15)) 0%,
+      light-dark(rgba(0, 0, 0, 0.102), rgba(255, 255, 255, 0.08)) 50%,
+      light-dark(rgba(0, 0, 0, 0.102), rgba(255, 255, 255, 0.25)) 100%
+    );
+  }
+
+  #urlbar:not([breakout-extend]) > .urlbar-background::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--safari-edge);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  #urlbar:not([breakout-extend]) > .urlbar-background {
+    background: linear-gradient(
+      to bottom,
+      light-dark(rgba(0, 0, 0, 0.051), rgba(255, 255, 255, 0.051)),
+      light-dark(rgba(0, 0, 0, 0.102), rgba(255, 255, 255, 0.102))
+    ) !important;
+    box-shadow:
+      inset 0 -4px 8px light-dark(transparent, rgba(255, 255, 255, 0.05)),
+      0 4px 7px light-dark(rgba(0, 0, 0, 0.059), transparent) !important;
+  }
+}
+
+/* 7. Tab hover: background and the close/reset buttons fade on one timing.
+   display animates through allow-discrete and @starting-style; the hidden
+   selectors are the complements of Zen's own reveal conditions. DEV.md §11. */
+@media -moz-pref("mod.safari.tab-hover") {
+  :root {
+    --safari-tabhover-time: 0.2s;
+    --safari-tabbtn-blur: 4px;
+  }
+
+  .tabbrowser-tab > .tab-stack > .tab-background {
+    transition:
+      background-color var(--safari-tabhover-time) ease,
+      outline-color var(--safari-tabhover-time) ease !important;
+  }
+
+  .tabbrowser-tab :is(.tab-close-button, .tab-reset-button) {
+    transition:
+      opacity var(--safari-tabhover-time) ease,
+      filter var(--safari-tabhover-time) ease,
+      display var(--safari-tabhover-time) allow-discrete !important;
+
+    @starting-style {
+      opacity: 0;
+      filter: blur(var(--safari-tabbtn-blur));
+    }
+  }
+
+  .tabbrowser-tab:not(:hover):not([multiselected][selected]) .tab-close-button,
+  .tabbrowser-tab:not(:hover):not([visuallyselected]) .tab-reset-button {
+    opacity: 0;
+    filter: blur(var(--safari-tabbtn-blur));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabbrowser-tab > .tab-stack > .tab-background,
+    .tabbrowser-tab :is(.tab-close-button, .tab-reset-button) {
+      transition: none !important;
+      filter: none !important;
+    }
+  }
+}
+
+/* 8. Space switching: the blur follows --safari-space-progress from
+   folder-motion.uc.mjs; only the space being left, still [active], blurs.
+   DEV.md §5. */
+@media -moz-pref("mod.safari.space-switch-blur") {
+  :root {
+    --safari-space-blur: 6px;
+    --safari-space-out: 0.32s;
+  }
+
+  #tabbrowser-tabs zen-workspace {
+    transition: filter var(--safari-space-out) ease-out !important;
+  }
+
+  :root[swipe-gesture] #tabbrowser-tabs zen-workspace[active] {
+    filter: blur(calc(var(--safari-space-progress, 0) * var(--safari-space-blur)));
+    transition: filter var(--safari-space-track, 0s) linear !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tabbrowser-tabs zen-workspace,
+    :root[swipe-gesture] #tabbrowser-tabs zen-workspace[active] {
+      filter: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* 9. Folder icon and space chevron ride --safari-folder-time / -ease from
+   folder-motion.uc.mjs, so icon, chevron and contents move as one. DEV.md §5. */
+@media -moz-pref("mod.safari.folder-motion") {
+  zen-folder .tab-group-folder-icon svg *,
+  zen-folder svg * {
+    transition:
+      transform var(--safari-folder-time, 0.24s) var(--safari-folder-ease, ease-out),
+      opacity var(--safari-folder-time, 0.24s) var(--safari-folder-ease, ease-out) !important;
+  }
+
+  .zen-current-workspace-indicator-chevron {
+    transition:
+      transform var(--safari-folder-time, 0.24s) var(--safari-folder-ease, ease-out),
+      opacity calc(var(--safari-folder-time, 0.24s) * 0.6) linear !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    zen-folder svg *,
+    .zen-current-workspace-indicator-chevron {
+      transition: none !important;
+    }
+  }
+}
+
+/* 10. Pinned sidebar wearing compact's panel: show #zen-toolbar-background,
+   position the toolbox, make the gap padding and paint it, the content
+   placeholder and the container behind it with --safari-pin-canvas from
+   page-canvas.uc.mjs. DEV.md §8. */
+@media -moz-pref("mod.safari.pinned-panel") {
+  /* Stays on through the compact toggle's animation so the panel slides away
+       with the sidebar; every compact rule that would collide is behind
+       :not([animate='true']). */
+  :root:is(:not([zen-compact-mode="true"]), [zen-compact-animating]):not([customizing]):not([inDOMFullscreen="true"]) {
+    & #navigator-toolbox {
+      /* Zen's own two branches, so section 1 off leaves Zen's spacing. */
+      --zen-compact-float: var(--zen-element-separation);
+      --safari-pin-gap: calc(var(--zen-compact-float) / 2);
+
+      /* The panel is absolute, inset 0, z-index -1: it needs a positioned ancestor
+               and a stacking context. Sine's sheet is user-origin, so !important. */
+      position: relative !important;
+      z-index: 1 !important;
+
+      /* Padding, not margin: the toolbox paints it. */
+      padding: calc(var(--safari-pin-gap) + var(--zen-toolbox-padding)) !important;
+      padding-inline-end: var(--zen-toolbox-padding) !important;
+
+      :root[zen-right-side="true"] & {
+        padding-inline-end: calc(var(--safari-pin-gap) + var(--zen-toolbox-padding)) !important;
+        padding-inline-start: var(--zen-toolbox-padding) !important;
+      }
+
+      /* Fallbacks are Zen's own content colours, by content scheme; light-dark()
+               would follow the chrome scheme. */
+      background: var(--safari-pin-canvas, rgb(255, 255, 255)) !important;
+
+      @media (-moz-content-prefers-color-scheme: dark) {
+        background: var(--safari-pin-canvas, rgb(32, 32, 32)) !important;
+      }
+
+      /* Empty tab: Zen's wash over the gradient. The ="true" matters, the attribute
+               is always present. */
+      :root[zen-has-empty-tab="true"] & {
+        background: rgba(255, 255, 255, 0.6) !important;
+
+        @media (-moz-content-prefers-color-scheme: dark) {
+          background: rgba(255, 255, 255, 0.1) !important;
+        }
+      }
+
+      /* compact's radius compensation */
+      @media (-moz-mac-tahoe-theme) {
+        --zen-compact-mode-no-padding-radius-fix: -2px;
+      }
+
+      :root[zen-no-padding="true"] & {
+        --zen-compact-float: 10px;
+        --zen-compact-mode-no-padding-radius-fix: 2px;
+      }
+
+      /* Collapsed rail: no inner horizontal padding, as compact. */
+      &:not([zen-sidebar-expanded="true"]) {
+        padding-inline: var(--safari-pin-gap) 0 !important;
+
+        :root[zen-right-side="true"] & {
+          padding-inline: 0 var(--safari-pin-gap) !important;
+        }
+      }
+
+      /* Inset the panel out of the gap; inset: 0 would cover the padding box. */
+      & #zen-toolbar-background {
+        display: flex !important;
+        inset: var(--safari-pin-gap) !important;
+        inset-inline-end: 0 !important;
+
+        :root[zen-right-side="true"] & {
+          inset-inline-end: var(--safari-pin-gap) !important;
+          inset-inline-start: 0 !important;
+        }
+      }
+    }
+
+    /* The placeholder behind the page while it loads, so the window is one surface.
+           Keyed off the empty tab, not the browser's [transparent], which Zen sets on a
+           tab created empty and never clears. */
+    &:not([zen-has-empty-tab="true"]) browser[type="content"] {
+      background-color: var(--safari-pin-canvas, rgb(255, 255, 255)) !important;
+
+      @media (-moz-content-prefers-color-scheme: dark) {
+        background-color: var(--safari-pin-canvas, rgb(32, 32, 32)) !important;
+      }
+    }
+
+    /* What shows across a process switch, when the browser has no layers yet. */
+    &:not([zen-has-empty-tab="true"]) #tabbrowser-tabpanels {
+      background-color: var(--safari-pin-canvas, rgb(255, 255, 255)) !important;
+
+      @media (-moz-content-prefers-color-scheme: dark) {
+        background-color: var(--safari-pin-canvas, rgb(32, 32, 32)) !important;
+      }
+    }
+
+    /* The splitter is a flex sibling; pull it over the toolbox so it adds no
+           second gap. */
+    &:not([zen-right-side="true"]) #zen-sidebar-splitter {
+      margin-inline-start: calc(-1 * var(--zen-toolbox-padding)) !important;
+    }
+
+    &[zen-right-side="true"] #zen-sidebar-splitter {
+      margin-inline-end: calc(-1 * var(--zen-toolbox-padding)) !important;
+    }
+  }
+}
+
+/* 11. Site accent: two ends and a scrim, registered so they transition, and
+   transitioned on :root, where the script writes them - a registered property
+   animates on the element whose value changes. With [safari-accent] the theme
+   layer is dropped so the accent's translucency shows the blur, not the
+   gradient. Blend mode stays normal; Zen's screen would wash it out. DEV.md §9. */
+@property --safari-accent-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --safari-accent-bottom {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --safari-accent-scrim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@media -moz-pref("mod.safari.site-accent") {
+  :root {
+    --safari-accent-time: 0.5s;
+    --safari-accent-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --safari-accent-fill: linear-gradient(
+      to bottom,
+      var(--safari-accent-top),
+      var(--safari-accent-bottom)
+    );
+
+    transition:
+      --safari-accent-top var(--safari-accent-time) var(--safari-accent-ease),
+      --safari-accent-bottom var(--safari-accent-time) var(--safari-accent-ease),
+      --safari-accent-scrim var(--safari-accent-time) var(--safari-accent-ease) !important;
+  }
+
+  #zen-toolbar-background {
+    /* Compact, and pinned with the panel. */
+    &::after {
+      background: var(--safari-accent-fill), var(--zen-main-browser-background-toolbar) !important;
+      background-blend-mode: normal, screen !important;
+    }
+
+    &::before {
+      background: var(--safari-accent-fill), var(--zen-main-browser-background-toolbar-old) !important;
+      background-blend-mode: normal, screen !important;
+    }
+
+    /* An accent is showing: drop the theme, keep the scrim. */
+    :root[safari-accent] & {
+      &::after,
+      &::before {
+        background:
+          var(--safari-accent-fill),
+          linear-gradient(var(--safari-accent-scrim), var(--safari-accent-scrim)) !important;
+        background-blend-mode: normal, normal !important;
+      }
+    }
+  }
+
+  /* Stock pinned: no panel, the toolbox carries it. */
+  @media not -moz-pref("mod.safari.pinned-panel") {
+    :root:not([zen-compact-mode="true"]) #navigator-toolbox {
+      background: var(--safari-accent-fill) !important;
+    }
+
+    :root[safari-accent]:not([zen-compact-mode="true"]) #navigator-toolbox {
+      background:
+        var(--safari-accent-fill),
+        linear-gradient(var(--safari-accent-scrim), var(--safari-accent-scrim)) !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      transition: none !important;
+    }
+  }
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "type": "separator",
+    "label": "Window"
+  },
+  {
+    "property": "mod.safari.window-radius",
+    "label": "🖥️ Native window corner radius (macOS only — needs a restart)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.flush-content",
+    "label": "📐 Flush content edges (no gap between the page and the window)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Sidebar layout"
+  },
+  {
+    "property": "mod.safari.sidebar-float",
+    "label": "↔️ Outer padding — float the sidebar off the window edge",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.sidebar-padding",
+    "label": "↕️ Inner padding — tighter spacing inside the sidebar",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.sidebar-radius",
+    "label": "⬜ Sidebar corner radius",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Sidebar background"
+  },
+  {
+    "property": "zen.theme.acrylic-elements",
+    "label": "🪟 Native translucent sidebar (Zen acrylic) — needs a restart",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.acrylic-tune",
+    "label": "🎨 Blur Sidebar Background (Acryllic Filter)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Controls"
+  },
+  {
+    "property": "mod.safari.glass-controls",
+    "label": "🔍 Liquid glass search field",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Pinned sidebar (experimental)"
+  },
+  {
+    "property": "mod.safari.pinned-panel",
+    "label": "📌 Pinned sidebar as compact — the same floating panel, always visible",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Site colour (experimental)"
+  },
+  {
+    "property": "mod.safari.site-accent",
+    "label": "🎨 Sidebar follows the site — the site's accent colour, cross-fading between pages. Overrides your Zen theme colour on the sidebar.",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Animation"
+  },
+  {
+    "property": "mod.safari.sidebar-animation",
+    "label": "✨ Sidebar reveal — springs in, slides out",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.folder-motion",
+    "label": "📁 Folder open and close — synced icon, spring, scales with size",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.tab-hover",
+    "label": "🖱️ Tab hover — background and buttons fade in together",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.safari.space-switch-blur",
+    "label": "🌀 Blur the space you are leaving while swiping",
+    "type": "checkbox",
+    "defaultValue": true
+  }
+]

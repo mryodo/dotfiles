@@ -1,0 +1,116 @@
+/* Sidebar tweaks, loaded on top of Sine mods (safari-zen). */
+
+/* Accent: minischeme2 azure (light / dark). Zen also sets it per space, hence zen-workspace. */
+:root,
+zen-workspace {
+  --zen-primary-color: light-dark(#006699, #a1ddff) !important;
+}
+
+/* Smaller sidebar text (Zen default on macOS: 1.25rem) */
+#tabbrowser-tabs {
+  font-size: 1.1rem !important;
+  --tab-min-height: 28px !important;
+  --tab-block-margin: 1px !important;
+  --tab-inline-padding: 6px !important;
+}
+
+/* Tighter sidebar margins */
+#navigator-toolbox {
+  --zen-toolbox-padding: 4px !important;
+}
+
+/* Tree guides inside folders (safari-zen banner style: trunk + rounded branch).
+   Drawn as backgrounds inside the tab (indent turned into padding) so nothing clips them. */
+zen-folder > .tab-group-container {
+  /* knobs: trunk x (under the folder icon), child indent */
+  --tree-x: 18px;
+  --tree-indent: 30px;
+  --tree-c: rgb(128 128 128 / 0.45);
+
+  & > tab:not([zen-empty-tab]) {
+    margin-inline-start: 0 !important;
+    padding-inline-start: var(--tree-indent) !important;
+    background-repeat: no-repeat !important;
+    background-image:
+      linear-gradient(var(--tree-c), var(--tree-c)),  /* trunk */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'><path d='M0.75 0 V2 A6 6 0 0 0 6.75 8 H9' fill='none' stroke='rgb(128,128,128)' stroke-opacity='0.45' stroke-width='1.5'/></svg>"),                                         /* rounded elbow */
+      linear-gradient(var(--tree-c), var(--tree-c))   /* branch */ !important;
+    background-size: 1.5px 100%, 9px 9px, calc(var(--tree-indent) - var(--tree-x) - 13px) 1.5px !important;
+    background-position:
+      var(--tree-x) 0,
+      var(--tree-x) calc(50% - 3.25px),
+      calc(var(--tree-x) + 9px) 50% !important;
+  }
+  /* last child: trunk stops at the elbow */
+  & > tab:not([zen-empty-tab]):last-child {
+    background-size: 1.5px calc(50% - 5px), 9px 9px, calc(var(--tree-indent) - var(--tree-x) - 13px) 1.5px !important;
+  }
+}
+
+/* Essentials: smaller fixed-size tiles, centered (Zen default: 44px, stretched) */
+#zen-essentials {
+  --tab-min-height: 34px !important;
+}
+.zen-essentials-container {
+  grid-template-columns: repeat(auto-fit, 40px) !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+/* Sidebar address bar: lower (Zen default: 48px) */
+#urlbar-container:not([breakout="true"]),
+#urlbar:not([breakout-extend], [zen-floating-urlbar="true"]) {
+  --urlbar-container-height: 30px !important;
+  --urlbar-height: 28px !important;
+  --urlbar-min-height: 28px !important;
+
+  & .urlbar-input {
+    font-size: 12px !important;
+  }
+}
+
+/* Floating command palette: shorter, narrower, tighter (Zen default: 62px, 62rem, 1.5em) */
+#urlbar[open][zen-floating-urlbar="true"] {
+  --urlbar-container-height: 44px !important;
+  --urlbar-margin-inline: 8px !important;
+  --urlbarView-results-padding: 4px !important;
+  --urlbarView-item-block-padding: 3px !important;
+  width: var(--zen-urlbar-width, min(90%, 46rem)) !important;
+  min-width: min(90%, 46rem) !important;
+  font-size: 1.15em !important;
+
+  & .urlbarView-title,
+  & .urlbarView-url,
+  & .urlbarView-title-separator::before {
+    font-size: 12.5px !important;
+  }
+  & .urlbarView-favicon {
+    padding: 4px !important;
+    margin-right: 8px !important;
+  }
+}
+
+/* Hide the space header row (name + fold button) at the top of the sidebar */
+.zen-current-workspace-indicator {
+  display: none !important;
+}
+
+/* Folder icons: Lucide folder / folder-open outlines (MIT), tinted with the accent */
+zen-folder > .tab-group-label-container .tab-group-folder-icon {
+  & svg {
+    display: none !important;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 17px;
+    height: 17px;
+    background: var(--zen-primary-color);
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>") center / contain no-repeat;
+  }
+}
+zen-folder:not([collapsed]) > .tab-group-label-container .tab-group-folder-icon::before {
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/></svg>");
+}

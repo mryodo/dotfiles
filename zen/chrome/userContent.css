@@ -1,0 +1,72 @@
+/* pdf.js viewer: flat, translucent, rounded. Scoped to pdf.js only
+   (its <html> carries the mozdisallowselectionprint attribute). */
+:root[mozdisallowselectionprint] {
+  --a: light-dark(#006699, #a1ddff); /* minischeme2 azure */
+
+  --body-bg-color: light-dark(#ecebe7, #0e1c26) !important;
+  --toolbar-height: 38px !important;
+  --toolbar-horizontal-padding: 8px !important;
+  --toolbar-vertical-padding: 4px !important;
+  --toolbar-bg-color: light-dark(rgb(255 255 255 / 0.7), rgb(8 24 35 / 0.7)) !important;
+  --toolbar-box-shadow: none !important;
+  --toolbar-border-color: transparent !important;
+  --toolbarSidebar-box-shadow: none !important;
+  --sidebar-toolbar-bg-color: transparent !important;
+  --sidebar-narrow-bg-color: light-dark(rgb(255 255 255 / 0.5), rgb(8 24 35 / 0.5)) !important;
+  --separator-color: transparent !important;
+
+  --button-hover-color: color-mix(in srgb, currentColor 10%, transparent) !important;
+  --toggled-btn-bg-color: color-mix(in srgb, var(--a) 22%, transparent) !important;
+  --toggled-hover-active-btn-color: color-mix(in srgb, var(--a) 30%, transparent) !important;
+  --toggled-btn-color: var(--a) !important;
+  --toolbar-icon-opacity: 0.8 !important;
+
+  --field-bg-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07)) !important;
+  --field-border-color: transparent !important;
+  --dropdown-btn-bg-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07)) !important;
+  --doorhanger-bg-color: light-dark(#fff, #102331) !important;
+  --doorhanger-border-color: transparent !important;
+  --focus-ring-color: var(--a) !important;
+
+  /* pages: drop the 9px transparent frame, add spacing + soft shadow */
+  --page-border: 0 solid transparent !important;
+  --page-margin: 14px auto !important;
+}
+
+:root[mozdisallowselectionprint] {
+  #toolbarContainer {
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  .toolbarButton,
+  .dropdownToolbarButton,
+  .toolbarField {
+    border-radius: 7px !important;
+  }
+
+  .doorHanger,
+  .doorHangerRight,
+  .dialog {
+    border-radius: 10px !important;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.18) !important;
+  }
+
+  #sidebarContainer {
+    border-radius: 0 10px 10px 0;
+  }
+
+  .pdfViewer .page {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 6px 24px rgb(0 0 0 / 0.12);
+  }
+
+  #thumbnailView .thumbnailImage,
+  #thumbnailView .thumbnail img {
+    border-radius: 4px;
+  }
+
+  #viewerContainer {
+    scrollbar-width: thin;
+  }
+}

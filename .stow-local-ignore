@@ -6,3 +6,4 @@
 ^/install\.sh
 \.DS_Store
 ^/fonts
+^/zen
