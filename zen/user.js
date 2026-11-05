@@ -24,7 +24,7 @@ user_pref("browser.ctrlTab.sortByRecentlyUsed", true);
 // Sine (mod loader): allow JS from GitHub-installed mods like safari-zen
 user_pref("sine.allow-external-marketplace", true);
 user_pref("sine.allow-unsafe-js", true);
-user_pref("sine.enable-dev", true);
+user_pref("sine.enable-dev", false);
 user_pref("sine.engine.auto-update", true);
 
 // safari-zen mod options
@@ -34,7 +34,7 @@ user_pref("mod.safari.sidebar-float", true);
 user_pref("mod.safari.sidebar-padding", true);
 user_pref("mod.safari.sidebar-radius", true);
 user_pref("zen.theme.acrylic-elements", true);
-user_pref("mod.safari.acrylic-tune", true);
+user_pref("mod.safari.acrylic-tune", false); // 24px blur+saturate was costly during video
 user_pref("mod.safari.glass-controls", true);
 user_pref("mod.safari.pinned-panel", false);
 user_pref("mod.safari.site-accent", false);
