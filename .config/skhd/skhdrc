@@ -9,3 +9,6 @@ alt - 0x29 : open ~
 
 # Toggle Ghostty light/dark theme (Ghostty keybinds can't run scripts)
 ctrl + alt - t : ~/.config/ghostty/toggle-theme.sh
+
+# Pebble rail on/off (Übersicht + OmniWM gaps + menu bar auto-hide)
+ctrl + alt - b : ~/.config/omniwm/pebble-toggle.sh

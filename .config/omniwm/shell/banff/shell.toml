@@ -1,0 +1,15 @@
+theme = "banff"
+leading = []
+center = []
+trailing = []
+
+[island]
+root = "banff"
+displays = "main"
+width = 800
+height = 560
+fullscreen = "hide"
+
+[[island.components]]
+id = "weather"
+widget = "weather"

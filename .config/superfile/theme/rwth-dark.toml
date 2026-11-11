@@ -1,0 +1,76 @@
+##############################################
+#                                            #
+#               RWTH Dark Theme               #
+#                                            #
+##############################################
+
+# ayu-dark recoloured with mryodo/rwth.nvim rwth-dark (RWTH Aachen CD colours)
+
+# This contains the theme config file for superfile! For more details see:
+# https://superfile.dev/configure/custom-theme/
+
+###############################################################################
+#                           Code Syntax Highlighting                          #
+###############################################################################
+
+# Find one you like at: https://github.com/alecthomas/chroma/blob/master/styles.
+
+code_syntax_highlight = "ayu-dark"
+
+###############################################################################
+#                                 Base Colors                                 #
+###############################################################################
+
+#-- Full Screen
+full_screen_fg = "#e8f1fa"
+full_screen_bg = "#00182d"
+
+#-- Gradient
+# Note: This currently only supports two colors.
+gradient_color = ["#f6a800", "#8ebae5"]
+
+#-- File Panel
+file_panel_fg = "#e8f1fa"
+file_panel_bg = "#00182d"
+file_panel_border = "#00305b"
+file_panel_border_active = "#fdd48f"
+file_panel_top_directory_icon = "#b8d698"
+file_panel_top_path = "#fdd48f"
+file_panel_item_selected_fg = "#8ebae5"
+file_panel_item_selected_bg = "#00305b"
+
+#-- Footer
+footer_fg = "#e8f1fa"
+footer_bg = "#00182d"
+footer_border = "#00305b"
+footer_border_active = "#b8d698"
+
+#-- Sidebar
+sidebar_fg = "#e8f1fa"
+sidebar_bg = "#00182d"
+sidebar_title = "#8ebae5"
+sidebar_border = "#00305b"
+sidebar_border_active = "#e69679"
+sidebar_item_selected_fg = "#8ebae5"
+sidebar_item_selected_bg = "#00305b"
+sidebar_divider = "#00305b"
+
+#-- Modals
+modal_fg = "#e8f1fa"
+modal_bg = "#00182d"
+modal_border_active = "#646567"
+modal_cancel_fg = "#00182d"
+modal_cancel_bg = "#e96088"
+modal_confirm_fg = "#00182d"
+modal_confirm_bg = "#8ebae5"
+
+#-- Help Menu
+help_menu_hotkey = "#8ebae5"
+help_menu_title = "#e96088"
+
+#-- Special
+cursor = "#fdd48f"
+correct = "#b8d698"
+error = "#cc071e"
+hint = "#8ebae5"
+cancel = "#e96088"

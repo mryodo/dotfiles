@@ -1,0 +1,32 @@
+{
+  "files" : {
+    "LICENSE" : "add14ed2039f5a3033b10e11ef09be148b7a844caa508e04336436bd7ab2a2c4",
+    "PLAN.md" : "a7b77fe3252a5c6a20d5c697bc7f4a18c419f253589a49a7a14a8b701b86a7b1",
+    "README.md" : "162787f0ea74ddc879e849519b89673cd8162d45bddf7004e180d0a9263970e4",
+    "fonts\/IBMPlexSans-Light.otf" : "afc7a07bd0636bff867396fe63dd46f26abccf168ed5363a6314a34339e7e0c2",
+    "fonts\/IBMPlexSans-Medium.otf" : "27d25e3e08ea63df7cd1fa535c9c45aa04ba11ca75b8031b2ffb83f247601ad1",
+    "fonts\/IBMPlexSans-OFL.txt" : "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+    "fonts\/IBMPlexSans-Regular.otf" : "6b17a35a31ded2e81b3ed19e5eb532d22b9a0b5a76833b0d757a5c71ab5e0f6c",
+    "fonts\/IBMPlexSans-SemiBold.otf" : "1aff1f99f0f415632e71a4b9d43804d093e85b8954489a973f0cf1e2e24b9b04",
+    "lib\/banff\/calendar.luau" : "ec566ea8d4bd77a4fd5e56f3ee44b67fa3cec6cd821e05870d3abfb50df3ff90",
+    "lib\/banff\/clock.luau" : "deafaa48659ea9c2dbd7392f66287b36f190e2a30ba73ebc52376a1f8ff25a7c",
+    "lib\/banff\/control.luau" : "773d34ef6204ceee455a3fff82bb6fbec5f783be16cad2879dc93d07809b648a",
+    "lib\/banff\/forecast.luau" : "d3adb762df033bf118f9a10b4ab01640d26a006d42040c501a9114773a02f1ad",
+    "lib\/banff\/glyphs.luau" : "d55e496dfffae0b42659c04e82bada45b2077e1c2ebd7bdf2f611b19937dc578",
+    "lib\/banff\/notifications.luau" : "f35cd5f7da5c0eb801b9d3c63c4944572ace4773893c19d1ffd4f22a173e829f",
+    "lib\/banff\/status.luau" : "0e842f76c2d6bd8d4f8764f046a8c830bde41ebe1cbb427207116808f7384dd4",
+    "lib\/banff\/theme.luau" : "aa28a6bcf993ceccfa8b0754c44ec79d125f878a00d724ef100feca242ccd0df",
+    "lib\/banff\/weather.luau" : "be1edfb520aaff3439fe33906b6e5396182e07eca45c4c439edc69cefde493ee",
+    "scripts\/check" : "7522c878e15bd10d3d170352a0496688ffb995b3a443a5d97a4023d5abc6ff43",
+    "shell.toml" : "5a3955c5c5e111ff571c21a01b744571b8a3017fbeafa860f69f3d994d6afed6",
+    "strings\/en.toml" : "c5b311d77242e335e56cd8c413511e3e3e8dc7f2a7d3c9ccd86c989f2e111717",
+    "style.toml" : "fe1d5196f2fce35876eec0b4e451530e409facf40408f6cb8c2b2a7ba5f27211",
+    "themes\/banff.toml" : "c0544b03df3e4c53160e4ace4cb3a873240986e34730db823d2f93ee5f37c8e4",
+    "widgets\/banff\/init.luau" : "1333640b08ffd1f5f3689aa58a1ef0021bba0188b08e7d56db563ac891fb937e",
+    "widgets\/banff\/settings.toml" : "3888520159bb5fbe6cf99d7a9a46fe98dd4718638001e65e6a2f91aeb1566037",
+    "widgets\/weather\/component.luau" : "57018dcfab3edb3de23d1d2a7c1bff374c1aade7be7e0ccd44b59dfccc4b6712",
+    "widgets\/weather\/component.toml" : "67bc31e308b36305f50c76ec1e61085795f17ad75fa93309b3c496518bf45fa3"
+  },
+  "source" : "github:juliancoleman\/banff@main",
+  "version" : "0.8.4"
+}

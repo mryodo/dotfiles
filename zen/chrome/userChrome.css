@@ -1,9 +1,9 @@
 /* Sidebar tweaks, loaded on top of Sine mods (safari-zen). */
 
-/* Accent: minischeme2 azure (light / dark). Zen also sets it per space, hence zen-workspace. */
+/* Accent: koda emphasis (glade / dark). Zen also sets it per space, hence zen-workspace. */
 :root,
 zen-workspace {
-  --zen-primary-color: light-dark(#006699, #a1ddff) !important;
+  --zen-primary-color: light-dark(#325cc0, #458ee6) !important;
 }
 
 /* Smaller sidebar text (Zen default on macOS: 1.25rem) */

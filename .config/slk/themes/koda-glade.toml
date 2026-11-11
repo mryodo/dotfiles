@@ -1,0 +1,21 @@
+# background/surface_dark = "none": slk paints no bg, so the terminal's own transparency shows through.
+name = "koda-glade"
+
+[colors]
+background = "none"
+surface_dark = "none"
+surface = "none"
+text = "7"
+text_muted = "15"
+border = "8"
+primary = "4"
+accent = "6"
+warning = "3"
+error = "1"
+selection_background = "8"
+selection_foreground = "15"
+selection_bg_focused = "8"
+selection_bg_unfocused = "none"
+compose_insert_bg = "none"
+search_highlight_bg = "3"
+search_highlight_fg = "0"

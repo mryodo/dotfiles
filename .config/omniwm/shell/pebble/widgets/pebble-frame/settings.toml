@@ -1,0 +1,6 @@
+# Selects the [island.room.variants.*] gap reservation in shell.toml.
+[options.layout]
+type = "choice"
+title = "Layout"
+default = "rail"
+choices = ["rail"]

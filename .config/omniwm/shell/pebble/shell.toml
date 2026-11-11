@@ -1,0 +1,42 @@
+# Pebble: the Übersicht pebble-rail ported to OmniShell (after denonmaryland/omarchy-dotfiles denon.shell).
+# The rail is the OmniWM workspace bar on the left; each item is a pebble-* widget with its own popout.
+# The island only draws the decorative frame (right edge + rounded hole corners).
+theme = "koda"
+leading = ["pebble-bell", "pebble-workspaces"]
+center = ["pebble-clock"]
+trailing = ["pebble-stats", "pebble-media", "pebble-net", "pebble-controls"]
+
+[workspaceBar]
+position = "left"
+height = 36 # rail width
+fullWidth = true
+reserveLayoutSpace = true
+transparentBackground = false
+barFill = "background/0.8" # keep equal to FILL in widgets/pebble-frame/init.luau
+showItemBackgrounds = false
+showAccentHighlights = false
+showLabels = false
+xOffset = 0
+yOffset = 0
+
+[island]
+root = "pebble-frame"
+displays = "main"
+sizing = "display"
+fullscreen = "hide"
+
+[widgets.pebble-frame]
+layout = "rail"
+
+# Gaps around the frame's hole; the bar reserves the rail itself.
+[island.room]
+setting = "layout"
+
+[island.room.variants.rail]
+top = { base = 10, mode = "total" }
+right = { base = 16, mode = "total" }
+bottom = { base = 10, mode = "total" }
+
+[[island.components]]
+id = "sys"
+widget = "pebble-sys"

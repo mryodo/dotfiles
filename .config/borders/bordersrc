@@ -2,8 +2,8 @@
 options=(
   width=3.0
   hidpi=on
-  active_color=0xffE9CD71   # pure bright white
-  inactive_color=0xff7B9C9C # keep muted dark gray
+  active_color=0xff8EBEEC   # koda info
+  inactive_color=0xff474747 # koda dim
   order=above
   whitelist="kitty"
 )

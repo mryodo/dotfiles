@@ -1,5 +1,5 @@
 # Mirrors ~/.config/kitty/kitty.conf. Themes in ./themes are converted from kitty/*.conf.
-theme = minischeme2-dark.conf
+theme = koda-dark.conf
 
 # Font
 # font-family = "ZedMono Nerd Font Mono"
@@ -9,6 +9,7 @@ theme = minischeme2-dark.conf
 # font-style-bold-italic = "Extended Bold Oblique"
 # font-family = "Paper Mono"
 font-family = "Maple Mono NF CN"
+#font-family = "IoskeleyMonoTerm Nerd Font Mono"
 font-style-italic = "Light Italic"
 font-style = "Light"
 font-feature = calt
@@ -32,7 +33,7 @@ window-padding-x = 14
 window-padding-y = 14
 # spread leftover (non-cell-multiple) pixels evenly; padding uses the terminal bg
 # ("extend" stretched nvim's statusline/tabline bg into the padding → fat bars)
-# window-padding-balance = true
+window-padding-balance = true
 # window-padding-color = background
 window-width = 82
 window-height = 24
@@ -44,6 +45,8 @@ term = xterm-256color
 
 # Cursor
 cursor-style = block
+# Fading trail on cursor jumps (Ghostty >= 1.2 cursor uniforms)
+custom-shader = shaders/cursor_trail.glsl
 
 # Clipboard / selection
 copy-on-select = clipboard
@@ -58,6 +61,8 @@ shell-integration-features = cursor,sudo,title
 # Quick terminal
 quick-terminal-position = top
 quick-terminal-screen = main
+# height,width ≈ the 82x24 main window (Maple Mono 15 + 14px padding); tweak if cell metrics change
+quick-terminal-size = 520px,820px
 quick-terminal-animation-duration = 0.2
 quit-after-last-window-closed = false
 keybind = global:cmd+backquote=toggle_quick_terminal

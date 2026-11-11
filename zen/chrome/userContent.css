@@ -1,7 +1,7 @@
 /* pdf.js viewer: flat, translucent, rounded. Scoped to pdf.js only
    (its <html> carries the mozdisallowselectionprint attribute). */
 :root[mozdisallowselectionprint] {
-  --a: light-dark(#006699, #a1ddff); /* minischeme2 azure */
+  --a: light-dark(#325cc0, #458ee6); /* koda emphasis */
 
   --body-bg-color: light-dark(#ecebe7, #0e1c26) !important;
   --toolbar-height: 38px !important;

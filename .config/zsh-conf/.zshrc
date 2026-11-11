@@ -146,3 +146,11 @@ if [[ "${ZSH_BENCHMARK:l}" == "yes" ]]; then
             ${total_duration_ms}
     fi
 fi
+
+# pnpm
+export PNPM_HOME='/Users/mryodo/.local/share/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end

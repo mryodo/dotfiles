@@ -1,9 +1,4 @@
-monitorBarOverrides = []
-monitorDwindleOverrides = []
-monitorGapOverrides = []
-monitorNiriOverrides = []
-monitorOrientationOverrides = []
-schemaVersion = 4
+schemaVersion = 5
 
 [appearance]
 mode = "light"
@@ -57,7 +52,9 @@ useGlobalGaps = true
 
 [focus]
 crossesMonitorAtEdge = false
+edgeNavigationInterval = 1.5
 followsMouse = false
+followsMouseOnlyFullyVisible = false
 followsWindowToMonitor = false
 lockModifier = "off"
 moveCrossesMonitorAtEdge = false
@@ -84,14 +81,20 @@ ipcEnabled = true
 preventSleepEnabled = false
 systemHyperTrigger = "None"
 updateChecksEnabled = true
+workspaceAutoBackAndForth = false
 
 [gestures]
+adoptNativeMoveAcrossDisplays = false
+adoptNativeResize = false
+dwindleGroupDragAcrossDisplays = "group"
 fingerCount = 3
 invertDirection = true
 mouseMoveModifierKey = "option"
 mouseResizeModifierKey = "option"
+mouseWheelSensitivity = 1.0
 overviewGestureEnabled = true
 overviewGestureFingerCount = 4
+resizePreviewStyle = "live"
 scrollEnabled = true
 scrollModifierKey = "optionShift"
 scrollSensitivity = 5.0
@@ -102,13 +105,27 @@ windowMoveFingerCount = 4
 windowResizeEnabled = false
 windowResizeFingerCount = 4
 workspaceSwipeAxis = "horizontal"
+workspaceSwipeEdgeBehavior = "cycle"
 workspaceSwipeEnabled = false
 workspaceSwipeFingerCount = 4
 
 [hiddenBar]
 enabled = false
-hiddenBundleIDs = ["com.adguard.safari.AdGuard"]
-rehideIntervalSeconds = 5.0
+hiddenBundleIDs = ["com.adguard.safari.AdGuard", "com.anthropic.claudefordesktop", "notion.id", "com.pake.aa432a6", "com.tinyspeck.slackmacgap", "com.cancetin.slapss", "com.surfshark.vpnclient.macos.direct", "ru.keepcoder.Telegram", "us.zoom.xos"]
+rehideIntervalSeconds = 2.0
+
+[island]
+enabled = true
+
+[keyboardModes]
+
+[launcher]
+appFolders = []
+cliFolders = []
+entries = []
+shell = "system"
+shellExecutable = ""
+terminal = "terminal"
 
 [mouseWarp]
 constrainToArrangement = false
@@ -116,12 +133,15 @@ enabled = false
 margin = 1
 
 [niri]
+allowOverscroll = false
 alwaysCenterSingleColumn = false
 centerFocusedColumn = "never"
 containerPrimarySpanPresets = [0.3333333333333333, 0.5, 0.6666666666666666]
 defaultContainerPrimarySpan = 0.5
 edgeGaps = true
 infiniteLoop = false
+moveWindowStacksIntoColumn = true
+overscrollVisibleStripPercent = 5
 resizeStepPercent = 5
 singleWindowFit = "fill"
 visibleContainerCount = 2
@@ -169,6 +189,7 @@ heightPercent = 50.0
 monitorMode = "focusedWindow"
 opacity = 1.0
 position = "center"
+provider = "ghostty"
 widthPercent = 50.0
 
 [routing]
@@ -193,11 +214,40 @@ monitorName = "Built-in Retina Display"
 
 [scratchpads.labels]
 
+[shellPermissions]
+widgets = []
+
+[shellPermissions.services]
+lyrics = true
+weather = true
+
+[[shellPermissions.programs]]
+command = ["provider.sh"]
+denied = false
+name = "pebble-sys"
+sha256 = "c82d50bf940004e3c93b27002281da0b04aac408f5ebdbc9c99353f99c194897"
+source = "/Users/mryodo/dotfiles/.config/omniwm/shell/pebble/widgets/pebble-sys"
+
 [statusBar]
 showAppNames = true
 showIcon = true
 showWorkspaceName = true
 useWorkspaceId = true
+
+[statusMenu]
+hiddenControls = []
+hiddenMenuItems = []
+showControlHelp = true
+showControls = true
+showMenuItems = true
+
+[windowSwitcher]
+commandTab = "activeWorkspace"
+enabled = false
+optionTab = "allWorkspaces"
+order = "omniLayout"
+scope = "allWorkspaces"
+showFooter = true
 
 [workspaceBar]
 autoHide = false
@@ -205,8 +255,10 @@ autoHideHideDelayMilliseconds = 0.0
 autoHideRevealDelayMilliseconds = 0.0
 backgroundOpacity = 0.1
 deduplicateAppIcons = true
-enabled = false
+enabled = true
 excludedBundleIDs = []
+fullWidth = false
+fullWidthNotchMode = "rightOfNotch"
 height = 24.0
 hideEmptyWorkspaces = true
 hideInNativeFullscreen = false
@@ -359,6 +411,12 @@ id = "015187E6-2682-4B0C-8AEF-0EE63E341F89"
 layout = "float"
 minHeight = 776.0
 minWidth = 927.0
+
+[[appRules]]
+assignToWorkspace = "9"
+bundleId = "com.apple.Music"
+id = "2447FD4F-8DB7-4C55-9390-725A6C67B533"
+layout = "float"
 
 [[hotkeys]]
 binding = "Option+S"
@@ -994,27 +1052,27 @@ id = "resetWindowSecondarySpan"
 
 [[hotkeys]]
 binding = "Option+Minus"
-id = "setContainerPrimarySpan.decrease10Percent"
+id = "resizeContainerPrimarySpan.shrink"
 
 [[hotkeys]]
 binding = "Option+Equal"
-id = "setContainerPrimarySpan.increase10Percent"
+id = "resizeContainerPrimarySpan.grow"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "setWindowPrimarySpan.decrease10Percent"
+id = "resizeWindowPrimarySpan.shrink"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "setWindowPrimarySpan.increase10Percent"
+id = "resizeWindowPrimarySpan.grow"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "setWindowSecondarySpan.decrease10Percent"
+id = "resizeWindowSecondarySpan.shrink"
 
 [[hotkeys]]
 binding = "Unassigned"
-id = "setWindowSecondarySpan.increase10Percent"
+id = "resizeWindowSecondarySpan.grow"
 
 [[hotkeys]]
 binding = "Option+Shift+B"
@@ -1077,8 +1135,80 @@ binding = "Unassigned"
 id = "preselectClear"
 
 [[hotkeys]]
+binding = "Unassigned"
+id = "volumeUp"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "volumeDown"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "volumeMute"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "mediaPlayPause"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "mediaNext"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "mediaPrevious"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShortcutPause"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "beginPrefix"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleWindowMode"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "exitKeyboardMode"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openShellApp.example"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "newShellAppWindow.example"
+
+[[hotkeys]]
 binding = "Control+Option+Space"
 id = "openCommandPalette"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.windows"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.menu"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.clipboard"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.commands"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.applications"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "openCommandPalette.files"
 
 [[hotkeys]]
 binding = "Option+Shift+R"
@@ -1136,8 +1266,48 @@ id = "toggleOverview"
 binding = "Unassigned"
 id = "toggleSystemStats"
 
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.hidden-bar"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-bell"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-clock"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-controls"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-frame"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-media"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-net"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-stats"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.pebble-workspaces"
+
+[[hotkeys]]
+binding = "Unassigned"
+id = "toggleShellWidget.system-stats"
+
 [[workspaces]]
-displayName = "web"
+displayName = "1"
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
 layoutType = "niri"
 name = "1"
@@ -1146,7 +1316,7 @@ name = "1"
 type = "main"
 
 [[workspaces]]
-displayName = "nvim"
+displayName = "2"
 id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F"
 layoutType = "niri"
 name = "2"
@@ -1155,7 +1325,7 @@ name = "2"
 type = "main"
 
 [[workspaces]]
-displayName = "mail"
+displayName = "3"
 id = "BEB842B5-E894-4791-9FD1-397C3CDD3538"
 layoutType = "niri"
 name = "3"
@@ -1164,7 +1334,7 @@ name = "3"
 type = "main"
 
 [[workspaces]]
-displayName = "media"
+displayName = "4"
 id = "248AA883-2261-4D45-943C-79C0E46A232B"
 layoutType = "dwindle"
 name = "4"
@@ -1173,7 +1343,7 @@ name = "4"
 type = "main"
 
 [[workspaces]]
-displayName = "todo"
+displayName = "5"
 id = "8B8C45D6-CE9E-41D9-BD50-BE4989D5E3DE"
 layoutType = "niri"
 name = "5"
@@ -1199,7 +1369,7 @@ type = "main"
 
 [[workspaces]]
 id = "0E18F6B0-345A-4078-8B21-33641F07A861"
-layoutType = "dwindle"
+layoutType = "niri"
 name = "8"
 
 [workspaces.monitorAssignment]

@@ -18,7 +18,7 @@ $battery\
 # $memory_usage\
 
 [character]
-success_symbol = '[ ~>>](fg:#89b4fa)'
+success_symbol = '[ ~>>](fg:blue)'
 error_symbol = '[ ~>>](bold red)'
 vimcmd_symbol = '[ <<~](bold green)'
 vimcmd_replace_symbol = '[<<~](bold green)'
@@ -46,22 +46,22 @@ empty_symbol = "󰂎 "
 
 [[battery.display]]
 threshold = 100
-style = "fg:#f9e2af"
+style = "fg:yellow"
 
 [username]
 show_always = true
-style_user = "fg:#a6e3a1"
+style_user = "fg:green"
 format = "[$user]($style)"
 
 [hostname]
 ssh_only = false
-style = "fg:#f5c2e7"
+style = "fg:purple"
 format = "[$hostname]($style)"
 disabled = false
 aliases = { "arch" = "arch" }
 
 [directory]
-style = "fg:#94e2d5"
+style = "fg:cyan"
 format = " [$path]($style)"
 truncate_to_repo = false
 truncation_length = 2
@@ -70,37 +70,37 @@ use_logical_path = true
 
 [git_branch]
 symbol = " 󰘬"
-style = "fg:#f9e2af"
+style = "fg:yellow"
 format = "[$symbol $branch]($style)"
 
 [git_status]
-style = "fg:#f9e2af"
+style = "fg:yellow"
 format = '([\($all_status$ahead_behind\)]($style))'
 
 [golang]
 symbol = " "
-style = "fg:#94e2d5"
+style = "fg:cyan"
 format = "[ $symbol($version)]($style)"
 
 [nodejs]
 symbol = ""
-style = "fg:#a6e3a1"
+style = "fg:green"
 format = "[ $symbol ($version)]($style)"
 
 [python]
 symbol = ""
-style = "fg:#89dceb"
+style = "fg:cyan"
 format = "[ $symbol ($version)]($style)"
 
 [docker_context]
 symbol = ""
-style = "fg:#89b4fa"
+style = "fg:blue"
 format = "[ $symbol $context]($style)"
 
 [time]
 disabled = false
 time_format = "%R"
-style = "fg:#585b70"
+style = "fg:bright-black"
 format = " [$time]($style)"
 
 [os]
