@@ -1,4 +1,4 @@
-profile = "pebble"
+profile = "pebble2"
 
 [profiles]
 
@@ -61,6 +61,25 @@ showFloatingWindows = true
 showItemBackgrounds = false
 showLabels = true
 systemStatsButton = true
+transparentBackground = false
+windowLevel = "floating"
+
+[profiles.pebble2]
+
+[profiles.pebble2.workspaceBar]
+backgroundOpacity = 1
+barFill = "background"
+fullWidth = true
+fullWidthNotchMode = "rightOfNotch"
+height = 32
+hideEmptyWorkspaces = false
+hideInNativeFullscreen = true
+position = "left"
+reserveLayoutSpace = true
+showAccentHighlights = false
+showFloatingWindows = true
+showItemBackgrounds = false
+showLabels = true
 transparentBackground = false
 windowLevel = "floating"
 

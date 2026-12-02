@@ -1,0 +1,8 @@
+#!/bin/sh
+# zathura with chrome.dylib (no titlebar + blur) and the launchd D-Bus session bus
+# (needed for synctex forward search). Used by the zsh `zathura()` function and VimTeX.
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+  sock=$(launchctl getenv DBUS_LAUNCHD_SESSION_BUS_SOCKET)
+  [ -n "$sock" ] && export DBUS_SESSION_BUS_ADDRESS="unix:path=$sock"
+fi
+DYLD_INSERT_LIBRARIES="$HOME/.config/zathura/chrome.dylib" exec /opt/homebrew/bin/zathura "$@"

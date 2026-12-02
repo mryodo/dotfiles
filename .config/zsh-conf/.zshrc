@@ -154,3 +154,7 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
+
+# siggy: force kitty images (Rex terminal is not auto-detected)
+export SIGGY_IMAGE_PROTOCOL=kitty
+alias siggy=siggy-koda  # siggy v1.15.0 + OSC 777 notifications (~/siggy, src/app.rs)

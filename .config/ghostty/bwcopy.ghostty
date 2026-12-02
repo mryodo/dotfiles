@@ -1,0 +1,29 @@
+# bwcopy's picker: a second, windowless Ghostty instance whose quick terminal
+# runs fzf over the Bitwarden vault (same trick as reminders-tui's quick-add).
+# A quick terminal is a panel, so OmniWM leaves it alone: it floats, centered.
+# Started at login by ~/Library/LaunchAgents/local.bwcopy.plist with its own
+# config only, so it doesn't take the main instance's global keybinds too.
+initial-window = false
+quit-after-last-window-closed = false
+command = ~/.local/bin/bwcopy.sh --pick
+keybind = global:alt+p=toggle_quick_terminal
+
+quick-terminal-position = center
+quick-terminal-screen = main
+# width,height when centered; about 60x15 cells at Maple Mono 15
+quick-terminal-size = 560px,280px
+quick-terminal-animation-duration = 0.15
+
+theme = koda-dark.conf
+font-family = "Maple Mono NF CN"
+font-style = "Light"
+font-feature = calt
+font-size = 15
+window-padding-x = 10
+window-padding-y = 8
+background-opacity = 0.8
+background-opacity-cells = true
+background-blur-radius = 32
+macos-option-as-alt = true
+confirm-close-surface = false
+shell-integration = none

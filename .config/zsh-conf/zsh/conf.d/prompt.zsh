@@ -200,14 +200,13 @@ function _git_async_callback() {
     _GIT_ASYNC_LOCK=1 # Prevent infinite loops
     _GIT_ASYNC_PID=0
 
-    # 2. Trigger Re-render
-    local func
-    for func in $precmd_functions; do
-        "$func"
-    done
+    # 2. Trigger Re-render (theme updater only: re-running every precmd hook
+    #    from a signal trap re-enters zsh's pattern engine and segfaults)
+    local func="_${PROMPT_THEME:l}_updater"
+    (( $+functions[$func] )) && "$func"
 
     # 3. Redraw Prompt
-    zle reset-prompt
+    zle && zle reset-prompt
 
     _GIT_ASYNC_LOCK=0
 }

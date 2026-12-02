@@ -25,6 +25,10 @@ mkdir -p ~/.local/bin
 (cd ~/slk           && go build -o ~/.local/bin/slk-koda ./cmd/slk)
 (cd ~/apple-music-tui && cargo install --path . --root ~/.local)
 
+# zathura: plugins must live in its lib dir; chrome.dylib = no titlebar + blur (loaded by zathura() in aliases.zsh)
+for p in pdf-mupdf ps djvu cb; do ln -sf "$(brew --prefix zathura-$p)/lib$p.dylib" "$(brew --prefix zathura)/lib/zathura/lib$p.dylib"; done
+(cd ~/.config/zathura && clang -dynamiclib -fobjc-arc -framework AppKit $(pkg-config --cflags --libs gtk+-3.0) chrome.m -o chrome.dylib)
+
 nvim --headless +qa  # vim.pack installs plugins from nvim-pack-lock.json
 
 cat <<'EOF'

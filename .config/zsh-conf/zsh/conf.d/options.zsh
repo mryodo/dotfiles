@@ -123,6 +123,7 @@ ZSH_AUTOSUGGEST_IGNORE_WIDGETS=(
     which-command
     yank
     yank-pop
+    magic_enter  # wraps accept-line; as a "modify" widget it re-fetched a suggestion after Enter
 )
 
 

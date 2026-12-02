@@ -203,6 +203,12 @@ brew "johnsideserf/siggy/siggy", trusted: true
 brew "programmersd21/flow/flow", trusted: true
 # Fast CLI for Apple Reminders
 brew "steipete/tap/remindctl", trusted: true
+# PDF/PS/DjVu/CBZ viewer (plugins symlinked into zathura's lib dir by install.sh)
+brew "homebrew-zathura/zathura/zathura", trusted: true
+brew "homebrew-zathura/zathura/zathura-pdf-mupdf", trusted: true
+brew "homebrew-zathura/zathura/zathura-ps", trusted: true
+brew "homebrew-zathura/zathura/zathura-djvu", trusted: true
+brew "homebrew-zathura/zathura/zathura-cb", trusted: true
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
 # Memory training application
@@ -261,6 +267,7 @@ cask "telegram"
 cask "vorssaint"
 # Gecko based web browser
 cask "zen"
+cask "zen@twilight"
 # Video communication and virtual meeting platform
 cask "zoom"
 # Collect, organise, cite, and share research sources

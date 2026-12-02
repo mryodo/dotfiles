@@ -24,7 +24,7 @@ font-size = 15
 #adjust-cell-height = 10%
 
 # Window
-background-opacity = 0.8
+# background-opacity = 0.8
 # apply opacity to explicit-bg cells too (slk paints its bg = this bg, so it blends in)
 background-opacity-cells = true
 # background-blur = macos-glass-regular
@@ -46,7 +46,7 @@ term = xterm-256color
 # Cursor
 cursor-style = block
 # Fading trail on cursor jumps (Ghostty >= 1.2 cursor uniforms)
-custom-shader = shaders/cursor_trail.glsl
+# custom-shader = shaders/cursor_trail.glsl
 
 # Clipboard / selection
 copy-on-select = clipboard
@@ -66,7 +66,7 @@ quick-terminal-size = 520px,820px
 quick-terminal-animation-duration = 0.2
 quit-after-last-window-closed = false
 keybind = global:cmd+backquote=toggle_quick_terminal
-keybind = global:alt+enter=new_window
+# keybind = global:alt+enter=new_window  (skhd owns alt+enter -> Rex)
 
 # Splits / tabs
 keybind = cmd+enter=new_split:right

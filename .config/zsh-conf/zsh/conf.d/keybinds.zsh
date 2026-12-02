@@ -66,9 +66,9 @@ key_map[Ctrl-Right]="${terminfo[kRIT5]:-^[[1;5C}"
 # ── standard editing fixes ─────────────────────────────────────────────
 
 # Standard Backspace logic (delete character to the left).
-# We use the $DEL variable (defined in zle.zsh) which handles autopair logic.
-bindkey "^?" "$DEL"
-bindkey "^H" "$DEL"
+# zsh-autopair (deferred) rebinds ^? to autopair-delete once loaded.
+bindkey "^?" backward-delete-char
+bindkey "^H" backward-delete-char
 
 # Buffer Deletion Commands:
 # Ctrl + U: Clear the entire line to the left of the cursor.
@@ -155,8 +155,8 @@ if [[ "${ENABLE_VI_MODE:l}" == "yes" ]]; then
     export KEYTIMEOUT=1 # Reduce delay when switching modes
 
     # 2. Restore standard Ctrl keys lost by 'bindkey -v'
-    bindkey '^?' "$DEL"
-    bindkey '^h' "$DEL"
+    bindkey '^?' backward-delete-char
+    bindkey '^h' backward-delete-char
     bindkey '^w' backward-kill-word
     bindkey '^r' history-incremental-search-backward
 

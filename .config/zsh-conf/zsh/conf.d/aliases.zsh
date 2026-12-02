@@ -549,3 +549,9 @@ unset detected_os
 unset _pac
 unset _sys_open
 
+
+# zathura without titlebar + ghostty-style blur (lib built by install.sh)
+zathura() { ~/.config/zathura/bin/zathura "$@" }
+
+# Pluto.jl with koda/marimo theme (~/.config/pluto)
+pluto() { julia ~/.config/pluto/run.jl "$@" }

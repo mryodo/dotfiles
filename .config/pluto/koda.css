@@ -1,0 +1,260 @@
+/* Pluto.jl: marimo-style cell cards + koda palette (koda-dark / koda-glade, same as nvim).
+   Loaded by ~/.config/pluto/run.jl through Pluto's injected_javascript_data_url hook. */
+
+/* ── palette ─────────────────────────────────────────────────────────── */
+html:root {
+    /* koda glade (light) */
+    --k-bg: #f7f7f7;
+    --k-cell: #ffffff;
+    --k-fg: #000000;
+    --k-dim: #bfd9d9;
+    --k-line: #e2eeee;
+    --k-border: #d6e2e2;
+    --k-keyword: #525252;
+    --k-type: #708b8d;
+    --k-comment: #696969;
+    --k-func: #325cc0;
+    --k-string: #448c27;
+    --k-const: #7a3e9d;
+    --k-info: #007acc;
+    --k-warning: #bc7500;
+    --k-danger: #d13e23;
+    --k-highlight: #bc7500;
+    --k-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+    --k-shadow-focus: 0 0 0 1px var(--k-func), 0 4px 12px rgb(0 0 0 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+    html:root {
+        /* koda dark */
+        --k-bg: #101010;
+        --k-cell: #151515;
+        --k-fg: #b0b0b0;
+        --k-dim: #474747;
+        --k-line: #272727;
+        --k-border: #242424;
+        --k-keyword: #777777;
+        --k-type: #777777;
+        --k-comment: #50585d;
+        --k-func: #ffffff;
+        --k-string: #ffffff;
+        --k-const: #d9ba73;
+        --k-info: #8ebeec;
+        --k-warning: #d9ba73;
+        --k-danger: #ff7676;
+        --k-highlight: #458ee6;
+        --k-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+        --k-shadow-focus: 0 0 0 1px var(--k-dim), 0 6px 18px rgb(0 0 0 / 60%);
+    }
+}
+
+/* ── map onto Pluto's theme variables ────────────────────────────────── */
+html:root {
+    --main-bg-color: var(--k-bg);
+    --rule-color: var(--k-line);
+    --header-bg-color: var(--k-bg);
+    --header-border-color: var(--k-line);
+    --cursor-color: var(--k-fg);
+
+    --normal-cell-color: var(--k-border);
+    --dark-normal-cell-color: var(--k-dim);
+    --selected-cell-color: var(--k-highlight);
+    --selected-cell-bg-color: color-mix(in srgb, var(--k-highlight) 18%, transparent);
+    --code-differs-cell-color: var(--k-warning);
+    --error-cell-color: var(--k-danger);
+    --bright-error-cell-color: var(--k-danger);
+
+    --pluto-output-color: var(--k-fg);
+    --pluto-output-h-color: var(--k-func);
+    --pluto-output-bg-color: transparent;
+    --pluto-dim-output-color: var(--k-comment);
+    --pluto-schema-types-color: var(--k-comment);
+    --pluto-tree-color: var(--k-comment);
+    --table-border-color: var(--k-line);
+    --blockquote-bg: var(--k-cell);
+    --a-underline: var(--k-dim);
+
+    --code-background: var(--k-cell);
+    --code-section-bg-color: var(--k-cell);
+    --code-section-border-color: var(--k-line);
+    --pluto-logs-bg-color: var(--k-cell);
+    --helpbox-bg-color: var(--k-cell);
+    --helpbox-header-bg-color: var(--k-bg);
+    --helpbox-text-color: var(--k-fg);
+    --autocomplete-menu-bg-color: var(--k-cell);
+    --input-context-menu-bg-color: var(--k-cell);
+    --input-context-menu-border-color: var(--k-line);
+    --input-context-menu-hover-bg-color: var(--k-line);
+    --input-context-menu-li-color: var(--k-fg);
+    --footer-bg-color: var(--k-bg);
+    --footer-color: var(--k-comment);
+    --pluto-runarea-bg-color: transparent;
+    --pluto-runarea-span-color: var(--k-comment);
+    --index-text-color: var(--k-fg);
+    --index-light-text-color: var(--k-comment);
+
+    /* syntax: koda is mostly monochrome, colour only for literals */
+    --cm-color-editor-text: var(--k-fg);
+    --cm-color-comment: var(--k-comment);
+    --cm-color-keyword: var(--k-keyword);
+    --cm-color-control-operator: var(--k-keyword);
+    --cm-color-bracket: var(--k-type);
+    --cm-color-typedef-shadow: var(--k-type);
+    --cm-color-definition: var(--k-func);
+    --cm-color-function: var(--k-func);
+    --cm-color-builtin: var(--k-func);
+    --cm-color-macro: var(--k-func);
+    --cm-color-variable: var(--k-fg);
+    --cm-color-string: var(--k-string);
+    --cm-color-literal: var(--k-const);
+    --cm-color-symbol: var(--k-const);
+    --cm-color-command: var(--k-string);
+    --cm-color-link: var(--k-info);
+    --cm-color-line-numbers: var(--k-dim);
+    --cm-color-matching: var(--k-func);
+    --cm-color-placeholder-text: var(--k-dim);
+    --cm-selection-background: var(--k-line);
+    --cm-selection-background-blurred: var(--k-line);
+    --cm-highlighted: var(--k-line);
+    --cm-color-md: var(--k-fg);
+    --cm-color-md-accent: var(--k-comment);
+    --cm-color-html: var(--k-fg);
+    --cm-color-html-accent: var(--k-keyword);
+    --cm-color-css: var(--k-fg);
+    --cm-color-css-accent: var(--k-keyword);
+}
+
+pluto-notebook {
+    --code-font-stack: "Maple Mono NF CN", JuliaMono, var(--system-fonts-mono);
+}
+
+body,
+pluto-editor,
+main {
+    background: var(--k-bg);
+}
+
+/* ── marimo cells: one rounded card, output on top, code underneath ──── */
+pluto-cell {
+    margin-top: 14px;
+    background: var(--k-cell);
+    border: 1px solid var(--k-border);
+    border-radius: 10px;
+    box-shadow: var(--k-shadow);
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+pluto-cell:focus-within {
+    box-shadow: var(--k-shadow-focus);
+}
+
+pluto-cell.selected {
+    border-color: var(--k-highlight);
+}
+
+pluto-cell.code_differs {
+    border-color: var(--k-warning);
+}
+
+pluto-cell.errored {
+    border-color: var(--k-danger);
+}
+
+pluto-cell > pluto-output {
+    background: transparent;
+    border-radius: 10px 10px 0 0;
+    padding: 0.6rem 1rem;
+}
+
+pluto-cell > pluto-output:empty,
+pluto-cell > pluto-output:not(:has(*)) {
+    padding: 0;
+}
+
+pluto-input .cm-editor {
+    border: none !important;
+    border-top: 1px solid var(--k-line) !important;
+    border-radius: 0 0 10px 10px;
+    background: transparent;
+}
+
+pluto-cell > pluto-output:not(:has(*)) + pluto-input .cm-editor {
+    border-top: none !important;
+    border-radius: 10px;
+}
+
+pluto-input .cm-editor .cm-gutters {
+    background: transparent !important;
+    border: none !important;
+}
+
+pluto-input .cm-editor .cm-activeLine {
+    background: transparent;
+}
+
+/* markdown / hidden-code cells read as plain prose until hovered, like marimo */
+pluto-cell.code_folded:not(.errored):not(.code_differs):not(:focus-within):not(.selected) {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+pluto-cell.code_folded:not(:focus-within):hover {
+    border-color: var(--k-border);
+}
+
+/* status: thin bar inside the card instead of the outside stripe */
+pluto-trafficlight {
+    left: 0;
+    width: 3px;
+    border-radius: 10px 0 0 10px;
+    background: transparent;
+}
+
+pluto-editor:not(.___) pluto-cell:focus-within > pluto-trafficlight,
+pluto-editor:not(.___) pluto-cell.selected > pluto-trafficlight,
+pluto-editor:not(.___) pluto-cell.code_differs > pluto-trafficlight,
+pluto-editor:not(.___) pluto-cell.errored > pluto-trafficlight {
+    background: transparent;
+}
+
+/* quieter chrome: buttons only on hover */
+pluto-cell > button,
+pluto-input > button,
+pluto-runarea {
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+pluto-cell:hover > button,
+pluto-cell:hover > pluto-input > button,
+pluto-cell:focus-within > pluto-input > button,
+pluto-cell:hover > pluto-runarea,
+pluto-cell:focus-within > pluto-runarea,
+pluto-cell.code_differs > pluto-runarea,
+pluto-cell.running > pluto-runarea,
+pluto-cell.queued > pluto-runarea {
+    opacity: 1;
+}
+
+pluto-runarea {
+    border-radius: 0 0 10px 0;
+}
+
+/* header */
+header#pluto-nav,
+nav#at_the_top {
+    background: var(--k-bg);
+    border-bottom: 1px solid var(--k-line);
+    box-shadow: none;
+}
+
+/* vim block cursor (codemirror-vim) */
+pluto-input .cm-editor .cm-fat-cursor {
+    background: var(--k-fg) !important;
+    color: var(--k-bg) !important;
+}
+pluto-input .cm-editor:not(.cm-focused) .cm-fat-cursor {
+    background: none !important;
+    outline: 1px solid var(--k-dim);
+}

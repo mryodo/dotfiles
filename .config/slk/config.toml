@@ -1,16 +1,21 @@
 # COMPiLE Lab
 [workspaces.compile-lab]
 theme = "ayugloom"
-version_ts = "1794311854"
+version_ts = "1795097859"
 team_id = "T03QDTAGA11"
 
 # Netsci@RWTH
 [workspaces.netsci-rwth]
 sidebar_width = 20
 theme = "koda-glade"
-version_ts = "1794311854"
+version_ts = "1795097859"
 team_id = "T01A0HHP5QX"
 
 
 [appearance]
+image_protocol = "kitty"
 theme = "ayugloom"
+
+[notifications]
+# OSC 777 → Ghostty's own notifications; strip control chars so message text can't inject escapes
+notify_command = '''printf '\033]777;notify;%s;%s\007' "$(printf %s "$SLK_TITLE" | tr -d '\000-\037;')" "$(printf %s "$SLK_BODY" | tr -d '\000-\037')" > /dev/tty'''
