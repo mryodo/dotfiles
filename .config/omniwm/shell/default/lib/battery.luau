@@ -4,7 +4,7 @@
 local look = require("./look")
 local actions = require("./actions")
 
-local battery = {}
+local battery = { boltContrastLevel = 55 }
 
 local function tint(level: number, charging: boolean): string
     if charging then
@@ -17,7 +17,7 @@ local function tint(level: number, charging: boolean): string
 end
 
 local function duration(minutes: number): string
-    return omniwm.l10n("%lldh %lldm", minutes // 60, minutes % 60)
+    return string.format("%dh %dm", minutes // 60, minutes % 60)
 end
 
 function battery.state(ctx)
@@ -26,9 +26,12 @@ function battery.state(ctx)
         return nil
     end
     local charging = ctx.data.charging == true
-    return { level = level, charging = charging, low = level <= 20 and not charging, tint = tint(level, charging),
-        symbol = look.batterySymbol(level, charging), text = tostring(level), percent = ctx.format.percent(level / 100),
-        reserve = ctx.format.percent(1), mode = (ctx.data.settings or {}).percent or "beside" }
+    local power = ctx.data.power
+    local plugged = power ~= nil and power.source == "ac"
+    return { level = level, charging = charging, plugged = plugged, low = level <= 20 and not charging,
+        tint = tint(level, charging), symbol = look.batterySymbol(level, charging or plugged), text = tostring(level),
+        percent = ctx.format.percent(level / 100), reserve = ctx.format.percent(1),
+        mode = (ctx.data.settings or {}).percent or "beside" }
 end
 
 function battery.model(ctx)
@@ -37,23 +40,23 @@ function battery.model(ctx)
         return nil
     end
     local power = ctx.data.power or {}
-    m.status = if power.charged then omniwm.l10n("Fully charged")
-        elseif m.charging then omniwm.l10n("Charging")
-        elseif power.source == "ac" then omniwm.l10n("Not charging")
-        else omniwm.l10n("On battery")
+    m.status = if power.charged then "Fully charged"
+        elseif m.charging then "Charging"
+        elseif power.source == "ac" then "Not charging"
+        else "On battery"
     m.details = {}
     if power.source then
-        m.details[#m.details + 1] = { label = omniwm.l10n("Power Source"),
-            value = if power.source == "ac" then omniwm.l10n("Power Adapter") else omniwm.l10n("Battery") }
+        m.details[#m.details + 1] = { label = "Power Source",
+            value = if power.source == "ac" then "Power Adapter" else "Battery" }
     end
     if not m.charging and power.remaining then
-        m.details[#m.details + 1] = { label = omniwm.l10n("Time Remaining"), value = duration(power.remaining) }
+        m.details[#m.details + 1] = { label = "Time Remaining", value = duration(power.remaining) }
     elseif m.charging and power.full then
-        m.details[#m.details + 1] = { label = omniwm.l10n("Time to Full"), value = duration(power.full) }
+        m.details[#m.details + 1] = { label = "Time to Full", value = duration(power.full) }
     end
     if power.lowPower ~= nil then
-        m.details[#m.details + 1] = { label = omniwm.l10n("Low Power Mode"),
-            value = if power.lowPower then omniwm.l10n("On") else omniwm.l10n("Off") }
+        m.details[#m.details + 1] = { label = "Low Power Mode",
+            value = if power.lowPower then "On" else "Off" }
     end
     m.settings = "battery settings"
     return m
@@ -65,8 +68,9 @@ function battery.cell(state, w: number, h: number, inside: string?)
             radius = (h - 4) * 0.3, fill = if inside then state.tint .. "/0.22" else state.tint } }
     if inside then
         body[#body + 1] = look.text{ text = inside, size = h * 0.72, weight = "semibold" }
-    elseif state.charging then
-        body[#body + 1] = look.glyph{ name = "bolt.fill", size = h * 0.78, color = "foreground" }
+    elseif state.charging or state.plugged then
+        body[#body + 1] = look.glyph{ name = "bolt.fill", size = h * 0.78,
+            color = if state.level >= battery.boltContrastLevel then "background" else "foreground" }
     end
     return ui.row{ gap = 1,
         ui.stack(body),
@@ -77,7 +81,7 @@ function battery.content(ctx, width: number?, m)
     width = width or look.width
     m = m or battery.model(ctx)
     if not m then
-        return actions.notice(omniwm.l10n("Unavailable"), width)
+        return actions.notice("Unavailable", width)
     end
     local rows = { w = width, gap = 12, center = false,
         look.group{ w = width,
@@ -95,7 +99,7 @@ function battery.content(ctx, width: number?, m)
         end
         rows[#rows + 1] = look.group(details)
     end
-    rows[#rows + 1] = actions.row("gearshape", omniwm.l10n("Battery Settings…"), m.settings, width)
+    rows[#rows + 1] = actions.row("gearshape", "Battery Settings…", m.settings, width)
     return ui.column(rows)
 end
 
@@ -103,7 +107,7 @@ function battery.popout(ctx)
     local m = battery.model(ctx)
     return look.batteryPanel and look.batteryPanel(ctx, m)
         or look.panel(ctx, { w = look.width + 28,
-            look.heading(omniwm.l10n("Battery"), look.width), battery.content(ctx, nil, m) })
+            look.heading("Battery", look.width), battery.content(ctx, nil, m) })
 end
 
 return table.freeze(battery)

@@ -1,4 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "$schema": "https://opencode.ai/tui.json"
+  "$schema": "https://opencode.ai/tui.json",
+  "model": "ollama/mistral",
+  "small_model": "ollama/mistral",
+  "agent": {
+    "plan": { "model": "mistral/mistral-large-latest" }
+  }
+
 }

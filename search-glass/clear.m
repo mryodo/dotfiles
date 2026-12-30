@@ -37,8 +37,22 @@ static void clearFills(CALayer *l, CGSize page) {
         objc_setAssociatedObject(l, &kKeepClear, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         l.backgroundColor = CGColorGetConstantColor(kCGColorClear);
     }
+    // Never descend into the web view: page content layers (YouTube drawer, GitLab sidebar)
+    // carry solid backgrounds as plain CALayers and would get pinned clear.
     for (CALayer *s in l.sublayers)
-        if (![NSStringFromClass(s.class) hasPrefix:@"WK"]) clearFills(s, page);
+        if (![NSStringFromClass(s.class) hasPrefix:@"WK"] && ![s.delegate isKindOfClass:WKWebView.class])
+            clearFills(s, page);
+}
+
+// The window glass (sidebar included) is an NSVisualEffectView whose material keeps a milky
+// "fill" and "tone" layer even at Search's clearest setting; thin them.
+// Knob: defaults write com.officecommun.search patch.glassMilk -float 0.35 (0 = bare blur, 1 = stock)
+static float milk = 0.35;
+static void thinGlass(CALayer *l) {
+    for (CALayer *s in l.sublayers) {
+        if (([s.name isEqualToString:@"fill"] || [s.name isEqualToString:@"tone"]) && s.opacity != milk) s.opacity = milk;
+        thinGlass(s);
+    }
 }
 
 static void dumpLayers(CALayer *l, int depth, FILE *f) {
@@ -51,6 +65,7 @@ static void dumpLayers(CALayer *l, int depth, FILE *f) {
 static void walk(NSView *v, int depth, FILE *f) {
     if ([v isKindOfClass:WKWebView.class]) clearWeb((WKWebView *)v);
     if (!strcmp(class_getName(v.class), "Search.PaneStage")) clearFills(v.layer, v.layer.bounds.size);
+    if (!strcmp(class_getName(v.class), "Search.GlassPanes")) thinGlass(v.layer);
     if (f) {
         CGColorRef bg = v.layer.backgroundColor;
         fprintf(f, "%*s%s opaque=%d layerBg=%s frame=%s\n", depth * 2, "",
@@ -73,6 +88,8 @@ static void walkAll(FILE *f) {
 }
 
 __attribute__((constructor)) static void start(void) {
+    NSNumber *m = [NSUserDefaults.standardUserDefaults objectForKey:@"patch.glassMilk"];
+    if (m) milk = m.floatValue;
     origDraws = swap(WKWebView.class, @selector(_setDrawsBackground:), (IMP)noDraws);
     origUnderPage = swap(WKWebView.class, @selector(setUnderPageBackgroundColor:), (IMP)clearUnderPage);
     origLayerBg = swap(CALayer.class, @selector(setBackgroundColor:), (IMP)layerBg);

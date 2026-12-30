@@ -1,0 +1,83 @@
+# koda dark (mryodo/koda.nvim), catppuccin-frappe layout
+theme[main_bg]="#080808"
+
+theme[main_fg]="#bdbdbd"
+
+theme[title]="#bdbdbd"
+
+theme[hi_fg]="#80a0ff"
+
+theme[selected_bg]="#323437"
+
+theme[selected_fg]="#80a0ff"
+
+theme[inactive_fg]="#9e9e9e"
+
+theme[graph_text]="#e3c78a"
+
+theme[meter_bg]="#323437"
+
+theme[proc_misc]="#e3c78a"
+
+theme[cpu_box]="#cf87e8" #Mauve
+theme[mem_box]="#8cc85f" #Green
+theme[net_box]="#de935f" #Maroon
+theme[proc_box]="#80a0ff" #Blue# Main background, empty for terminal default, need to be empty if you want transparent background
+# Main text color
+# Title color for boxes
+# Highlight color for keyboard shortcuts
+# Background color of selected item in processes box
+# Foreground color of selected item in processes box
+# Color of inactive/disabled text
+# Color of text appearing on top of graphs, i.e uptime and current network graph scaling
+# Background color of the percentage meters
+# Misc colors for processes box including mini cpu graphs, details memory graph and details status text
+# CPU, Memory, Network, Proc box outline colors
+
+theme[div_line]="#4e4e4e"
+
+theme[temp_start]="#8cc85f"
+theme[temp_mid]="#e3c78a"
+theme[temp_end]="#ff5454"
+
+theme[cpu_start]="#79dac8"
+theme[cpu_mid]="#80a0ff"
+theme[cpu_end]="#cf87e8"
+
+theme[free_start]="#cf87e8"
+theme[free_mid]="#cf87e8"
+theme[free_end]="#80a0ff"
+
+theme[cached_start]="#80a0ff"
+theme[cached_mid]="#80a0ff"
+theme[cached_end]="#cf87e8"
+
+theme[available_start]="#e3c78a"
+theme[available_mid]="#de935f"
+theme[available_end]="#ff5454"
+
+theme[used_start]="#8cc85f"
+theme[used_mid]="#79dac8"
+theme[used_end]="#79dac8"
+
+theme[download_start]="#e3c78a"
+theme[download_mid]="#de935f"
+theme[download_end]="#ff5454"
+
+theme[upload_start]="#8cc85f"
+theme[upload_mid]="#79dac8"
+theme[upload_end]="#79dac8"
+
+theme[process_start]="#80a0ff"
+theme[process_mid]="#cf87e8"
+theme[process_end]="#cf87e8"
+# Box divider line and small boxes line color
+# Temperature graph color (Green -> Yellow -> Red)
+# CPU graph colors (Teal -> Lavender)
+# Mem/Disk free meter (Mauve -> Lavender -> Blue)
+# Mem/Disk cached meter (Sapphire -> Lavender)
+# Mem/Disk available meter (Peach -> Red)
+# Mem/Disk used meter (Green -> Sky)
+# Download graph colors (Peach -> Red)
+# Upload graph colors (Green -> Sky)
+# Process box color gradient for threads, mem and cpu usage (Sapphire -> Mauve)

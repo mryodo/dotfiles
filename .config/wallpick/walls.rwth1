@@ -1,0 +1,37 @@
+# wallpick: one image per line, ~ allowed, # comments. Order = strip order. Backups: walls.dark16 (dark rows only), walls.photos, walls.old, walls.koda, walls.round3, walls.candidate
+# rwth-darker: row 1 local
+~/Pictures/theme/rwth-darker-dark.png
+~/Pictures/wallpick/car_in_a_field_with_trees_and_a_fire.png
+~/Pictures/wallpick/chair_on_a_platform_with_a_halo_above_it.jpg
+~/Pictures/koda-dark/unsplash/a-dark-blue-sky-over-the-ocean-at-night-Jvuvr8nd2lM.jpg
+~/Pictures/wallpick/view_of_a_city_at_night_01.jpg
+~/Pictures/wallpick/night_sky_with_clouds_and_a_street_light.png
+~/Pictures/koda-dark/github/a_black_sand_beach_with_waves_and_clouds_above.jpg
+~/Pictures/koda-dark/github/a_close_up_of_water_01.jpg
+# row 2 online (wallhaven.cc colour search), saved to ~/Pictures/wallpick/rwth_*
+~/Pictures/wallpick/rwth_blue_nebula_clouds.png
+~/Pictures/wallpick/rwth_teal_mountain_under_starry_sky.jpg
+~/Pictures/wallpick/rwth_glowing_blue_cloud_horizon.jpg
+~/Pictures/wallpick/rwth_starry_spire_over_mountains.jpg
+~/Pictures/wallpick/rwth_starry_mountain_lake_valley.jpg
+~/Pictures/wallpick/rwth_moon_over_blue_storm_clouds.jpg
+~/Pictures/wallpick/rwth_blue_ribbon_shape.jpg
+~/Pictures/wallpick/rwth_blue_nebula_02.png
+# row 3 light, local
+~/Pictures/theme/candidates/B-pale-waves.png
+~/Pictures/Blue_Light.png
+~/Pictures/theme/rwth-paper-light-waves.png
+~/Downloads/ameba_walls/rwth/proteus-valley-mono-light.png
+~/Downloads/ameba_walls/rwth/pelomyxa-pass-mono-light.png
+~/Pictures/wallpick/blue_and_pink_sky_over_a_mountain_range.png
+~/Pictures/wallpick/group_of_birds_flying_in_the_sky.jpg
+~/Downloads/futuro-darko-3_blue.png
+# row 4 light, online (dharmx/walls, wallhaven.cc), saved to ~/Pictures/wallpick/rwth_light_*
+~/Pictures/wallpick/rwth_light_snowy_peak.jpg
+~/Pictures/wallpick/rwth_light_blue_sky_over_mountains.png
+~/Pictures/wallpick/rwth_light_sign_on_concrete_stairs.jpg
+~/Pictures/wallpick/rwth_light_diver_in_a_wave.png
+~/Pictures/wallpick/rwth_light_mountain_lake_reflection.jpg
+~/Pictures/wallpick/rwth_light_mountains_under_blue_sky.png
+~/Pictures/wallpick/rwth_light_line_art_mountains.png
+~/Pictures/wallpick/rwth_light_rocky_coast_sea.png

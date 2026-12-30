@@ -1,0 +1,33 @@
+-- koda (oskarnurm/koda.nvim) palette for the pebble rail. elevatedSurface = the recessed "well" of grooves.
+return {
+    dark = {
+        background = "#101010",
+        surface = "#161616",
+        elevatedSurface = "#00000059",
+        foreground = "#c7ddf2",
+        secondaryForeground = "#c7ddf2",
+        mutedForeground = "#89cccf",
+        border = "#ffffff14",
+        accent = "#8ebae5",
+        accentForeground = "#101010",
+        error = "#d85c41",
+        blue = "#407fb7",
+        pink = "#f19eb1",
+        teal = "#7da4a7",
+    },
+    light = {
+        background = "#101010",
+        surface = "#161616",
+        elevatedSurface = "#00000059",
+        foreground = "#c7ddf2",
+        secondaryForeground = "#c7ddf2",
+        mutedForeground = "#89cccf",
+        border = "#ffffff14",
+        accent = "#8ebae5",
+        accentForeground = "#101010",
+        error = "#d85c41",
+        blue = "#407fb7",
+        pink = "#f19eb1",
+        teal = "#7da4a7",
+    },
+}

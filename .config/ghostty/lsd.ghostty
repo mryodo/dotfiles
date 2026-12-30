@@ -1,0 +1,30 @@
+# lsd panel: a windowless Ghostty instance whose quick terminal runs lsd ~
+# (same trick as bwcopy.ghostty). Started at login by
+# ~/Library/LaunchAgents/local.lsd-panel.plist with its own config only.
+initial-window = false
+quit-after-last-window-closed = false
+command = ~/.local/bin/lsd ~
+keybind = global:alt+semicolon=toggle_quick_terminal
+
+quick-terminal-position = center
+quick-terminal-screen = main
+# width,height when centered (Rex panel was 1100x650 pt)
+quick-terminal-size = 1100px,650px
+quick-terminal-animation-duration = 0.15
+
+config-file = theme.ghostty
+font-family = "Varcoda Mono"
+font-style = "Light"
+font-feature = calt
+font-size = 15
+window-padding-x = 10
+window-padding-y = 8
+background-opacity = 0.8
+background-opacity-cells = true
+background-blur-radius = 32
+macos-option-as-alt = true
+confirm-close-surface = false
+shell-integration = none
+
+# no dock icon / cmd-tab entry
+macos-hidden = always

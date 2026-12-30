@@ -12,7 +12,7 @@ function render(ctx)
     -- Value plus a tiny sparkline of the last ~40s under it.
     local function stat(k, v)
         return ui.column{ key = k, gap = 1 * z, p.label(z, k, 7, t.muted, "medium"), p.label(z, v, 9, t.fg, "medium"),
-            p.area(k .. "-s", 22 * z, 7 * z, hist[k] or {}, TOP[k], if k == "↑" then "foreground" else "accent") }
+            p.area(k .. "-s", 22 * z, 7 * z, hist[k] or {}, TOP[k], if k == "↑" then "foreground" else "teal") }
     end
     return ui.column{ key = "stats", pad = 3 * z, gap = 3 * z, radius = 8 * z, hover = t.soft, pressScale = 0.95,
         onClick = p.drawer("stats"), help = "CPU · GPU · temperature · network down/up (click: system)",

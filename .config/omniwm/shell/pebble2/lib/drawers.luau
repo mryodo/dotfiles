@@ -23,17 +23,30 @@ end
 -- ---- notifications --------------------------------------------------------------------------
 local function notes(ctx)
     local cut = omniwm.store.get("clearedAt") or 0
+    local hidden = omniwm.store.get("hiddenIds") or ""
     local out = {}
     for _, item in (ctx.data.notifications and ctx.data.notifications.items) or {} do
-        if (item.date or 0) > cut then out[#out + 1] = item end
+        if (item.date or 0) > cut and not string.find(hidden, item.id, 1, true) then out[#out + 1] = item end
     end
     return out
 end
 D.notes = notes
 
+-- Clear and dismiss only hide notifications in pebble2. OmniWM's native `notifications dismiss`/`dismiss-all`
+-- click the menu-bar clock, and ending that click's pass-through leaves the display-sized island
+-- swallowing every click until OmniWM restarts (0.9.x bug). Notification Center keeps them.
+-- Each widget has its own store, so the hide goes to both through triggers (like "cleared").
+local function hide(id)
+    omniwm.run("shell trigger p2-bell hidden " .. id)
+    omniwm.run("shell trigger p2-frame hidden " .. id)
+end
+D.onHidden = function(id) omniwm.store.set("hiddenIds", (omniwm.store.get("hiddenIds") or "") .. id .. " ") end
+D.onCleared = function(ctx, value)
+    omniwm.store.set("hiddenIds", "")
+    omniwm.store.set("clearedAt", tonumber(value) or ctx.data.seconds)
+end
+
 local function clearAll(c)
-    omniwm.run("notifications dismiss-all")
-    omniwm.store.set("clearedAt", c.data.seconds)
     omniwm.run("shell trigger p2-bell cleared " .. c.data.seconds)
     omniwm.run("shell trigger p2-frame cleared " .. c.data.seconds)
 end
@@ -73,15 +86,15 @@ function D.bell(ctx)
         local ch = 24 + 15 + 4 + th + (if bh > 0 then 3 + bh else 0)
         p.add(L, ui.row{ key = item.id, w = NW, h = ch, pad = 12, gap = 10, radius = 12, fill = t.soft, hover = t.hair,
             center = false, pressScale = 0.98, onClick = "notifications open " .. item.bundle,
-            onRightClick = "notifications dismiss " .. item.bundle .. " " .. item.id, help = "Click: open · right-click: dismiss",
+            onRightClick = function() hide(item.id) end, help = "Click: open · right-click: hide",
             ui.icon{ app = item.bundle, placeholder = "app", w = 26, h = 26 },
             ui.column(p.kids({ w = iw, gap = 0, center = false },
                 ui.row{ w = iw, h = 15,
                     ui.text{ text = names[item.bundle] or string.match(item.bundle, "[^.]+$") or item.bundle, size = 10,
                         weight = "semibold", color = t.muted, grow = 1, lines = 1, maxWidth = iw - 80 },
                     ui.text{ text = ago(ctx.data.seconds, item.date), size = 10, color = t.muted },
-                    ui.stack{ key = "x", w = 18, h = 15, radius = 7, hover = t.hair, help = "Dismiss",
-                        onClick = "notifications dismiss " .. item.bundle .. " " .. item.id,
+                    ui.stack{ key = "x", w = 18, h = 15, radius = 7, hover = t.hair, help = "Hide",
+                        onClick = function() hide(item.id) end,
                         ui.symbol{ name = "xmark", size = 8, weight = "bold", color = t.muted } } },
                 ui.box{ w = 1, h = 4 },
                 if th > 0 then ui.text{ text = title, size = 13, weight = "semibold", color = t.fg, lines = 2, maxWidth = iw } else nil,
@@ -103,8 +116,7 @@ local PRIO = { high = "!!!", medium = "!!", low = "!" }
 
 -- The open "This Week" reminders, minus ones ticked off here that the next scan hasn't dropped yet.
 function D.weekData(ctx)
-    local raw = ctx.data.vars.week
-    local w = if raw then json.decode(raw) else nil
+    local w = p.jsonvar(ctx, "week")
     local done = ctx.state.doneIds or {}
     local items, overdue = {}, 0
     for _, r in (w and w.items) or {} do
@@ -224,7 +236,7 @@ function D.week(ctx)
     p.chips(L, "btns", { p.chip("tui", "Open tui", false, function(c)
         p.request(c, "tui", "open")
         omniwm.run("shell trigger p2-frame close")
-    end, "Focus reminders-tui in Rex, or start it") })
+    end, "Focus reminders-tui in Ghostty, or start it") })
     return L
 end
 
@@ -246,7 +258,7 @@ end
 function D.clock(ctx)
     local L, f, now = p.list(), ctx.format.date, ctx.data.seconds
     local cal = ctx.data.calendar
-    p.add(L, ui.text{ key = "dow", text = f(now, "EEEE") or "", size = 11, color = t.accent, weight = "semibold", w = W, h = 16 }, 16)
+    p.add(L, ui.text{ key = "dow", text = f(now, "EEEE") or "", size = 11, color = t.pink, weight = "semibold", w = W, h = 16 }, 16)
     p.add(L, ui.row{ key = "date", w = W, h = 32, gap = 6, center = false,
         ui.text{ text = f(now, "MMMM d") or "", size = 22, weight = "light", color = t.fg },
         ui.text{ text = f(now, "y") or "", size = 13, color = t.muted, dy = 6 }, ui.box{ grow = 1, h = 1 } }, 32)
@@ -267,7 +279,7 @@ function D.clock(ctx)
             if m.today == 0 or selected ~= todayIso then
                 ui.stack{ key = "today", w = 48, h = 22, radius = 11, hover = t.soft, onClick = D.calendarToday,
                     pressScale = 0.9, help = "Back to today",
-                    ui.text{ text = "Today", size = 10, weight = "semibold", color = t.accent } } else nil,
+                    ui.text{ text = "Today", size = 10, weight = "semibold", color = t.pink } } else nil,
             nav("prev", "chevron.left", "calendar month previous"), nav("next", "chevron.right", "calendar month next") }, 26)
         local cw, ww = (W - 26) // 7, 26
         local head = { key = "wd", w = W, h = 20, ui.text{ text = "W", size = 9, color = t.muted, w = ww } }
@@ -433,6 +445,10 @@ function D.media(ctx)
     return L
 end
 
+-- Apple apps that count as real audio sources (the rest of com.apple.* stays folded away).
+local KEEP_APPLE = { ["com.apple.Music"] = true, ["com.apple.Safari"] = true, ["com.apple.FaceTime"] = true,
+    ["com.apple.TV"] = true, ["com.apple.podcasts"] = true, ["com.apple.QuickTimePlayerX"] = true }
+
 -- ---- sound ----------------------------------------------------------------------------------
 function D.sound(ctx)
     local L = p.list()
@@ -451,6 +467,32 @@ function D.sound(ctx)
                 ui.symbol{ name = if o.default then "checkmark" else "speaker.wave.1", size = 11, w = 16,
                     color = if o.default then t.accent else t.muted },
                 ui.text{ text = o.name, size = 12, color = t.fg, grow = 1, lines = 1, maxWidth = W - 40 }), 30)
+        end
+    end
+    local aa = ctx.data.audioApps
+    if aa and aa.access == "denied" then
+        p.chips(L, "app-perm", { p.chip("app-perm", "Allow per-app volume", true, "volume permission") })
+    elseif aa and #aa.apps > 0 then
+        -- Folded: playing non-system apps, plus any you've changed (so you can undo it). Unfold for the rest.
+        local all, shown = ctx.state.allApps, 0
+        p.heading(L, "apps", "APPS")
+        for _, a in aa.apps do
+            local system = string.sub(a.id, 1, 10) == "com.apple." and not KEEP_APPLE[a.id]
+            local changed = a.muted or a.volume < 100
+            if all or changed or (a.playing and not system) then
+                shown += 1
+                p.slider(L, "app-" .. a.id, a.name, a.volume / 100, if a.muted then "muted" else math.floor(a.volume + 0.5) .. "%",
+                    function(_, e) omniwm.run("volume app " .. a.id .. " set " .. math.floor((e.value or 0) * 100 + 0.5)) end,
+                    ui.box{ key = "mute-" .. a.id, w = 18, h = 16, radius = 4, hover = t.soft, onClick = "volume app " .. a.id .. " mute",
+                        help = if a.muted then "Unmute " .. a.name else "Mute " .. a.name,
+                        ui.symbol{ name = if a.muted then "speaker.slash.fill" else "speaker.wave.2.fill", size = 11,
+                            color = if a.muted then t.accent else t.muted } })
+            end
+        end
+        local hidden = #aa.apps - shown
+        if all or hidden > 0 then
+            p.chips(L, "app-fold", { p.chip("app-fold", if all then "Show fewer" else "Show all (" .. hidden .. " more)", false,
+                function(c) c.state.allApps = not c.state.allApps end) })
         end
     end
     p.chips(L, "btns", { p.chip("mute", if ctx.data.muted then "Unmute" else "Mute", ctx.data.muted == true, "volume mute"),
@@ -494,27 +536,47 @@ function D.net(ctx)
             if nonce == pend.nonce and result ~= "ok" then t.error else nil)
     end
     if wifi and wifi.power then
-        local list = if vars.wifiNets then json.decode(vars.wifiNets) else nil
+        -- Native list first (0.9.7+): joins saved/open networks directly, hands secured ones to Wi-Fi Settings.
+        -- It stays empty without Location access, so fall back to the p2-sys scan (saved/open only).
+        local wn = ctx.data.wifiNetworks
+        local native = {}
+        for _, n in (wn and wn.known) or {} do native[#native + 1] = n end
+        for _, n in (wn and wn.other) or {} do native[#native + 1] = n end
+        if wn and wn.joining then p.note(L, "wifi-joining", "Joining…") end
+        if wn and wn.failure then p.note(L, "wifi-fail", wn.failure.message, t.error) end
+        if #native > 0 then
+            for i, n in native do
+                if i > 10 then break end
+                p.add(L, ui.row{ key = "net-" .. n.id, w = W, h = 28, gap = 8, radius = 8, hover = t.soft,
+                    onClick = "wifi join " .. n.id,
+                    help = if n.opensSettings then "Join " .. n.ssid .. " in Wi-Fi Settings" else "Join " .. n.ssid,
+                    ui.symbol{ name = if n.secured then "lock.fill" else "wifi", size = 11, w = 16, color = t.fg },
+                    ui.text{ text = n.ssid, size = 12, color = t.fg, grow = 1, lines = 1, maxWidth = W - 120 },
+                    ui.text{ text = signal(n.rssi) .. "%" .. (if n.known then " · saved" else ""), size = 10, color = t.muted } }, 28)
+            end
+        else
+        local list = p.jsonvar(ctx, "wifiNets")
         if not list then p.note(L, "nets-none", "Scanning… (needs the p2-sys helper)") else
             for i, n in list do
                 if i > 8 then break end
                 local current = wifi.connected and wifi.ssid == n.n
                 local joinable = (n.known or n.open) and not current
                 p.add(L, ui.row{ key = "net-" .. n.n, w = W, h = 28, gap = 8, radius = 8, hover = if joinable then t.soft else nil,
-                    onClick = if joinable then function(c) wifiRequest(c, "join", n.n) end else nil,
+                    onClick = if joinable then function(c) wifiRequest(c, "join", n.n) end else "wifi settings",
                     help = if current then "Connected" elseif joinable then "Join " .. n.n
-                        else "Not saved: join it once in Wi-Fi settings (needs the password)",
+                        else "Not saved: opens Wi-Fi settings (allow Location for one-click join)",
                     ui.symbol{ name = if current then "checkmark" elseif n.open then "wifi" else "lock.fill", size = 11, w = 16,
                         color = if current then t.accent elseif joinable then t.fg else t.muted },
                     ui.text{ text = n.n, size = 12, color = if joinable or current then t.fg else t.muted, grow = 1, lines = 1, maxWidth = W - 120 },
                     ui.text{ text = n.band .. (if n.known then " · saved" else ""), size = 10, color = t.muted } }, 28)
             end
         end
+        end
     end
     local wb = { p.chip("wifi-power", if wifi and wifi.power then "Turn Wi-Fi off" else "Turn Wi-Fi on", false,
             function(c) wifiRequest(c, "power", if c.data.wifi and c.data.wifi.power then "off" else "on") end),
         p.chip("wifi-settings", "Wi-Fi settings", false, "wifi settings") }
-    if wifi and wifi.location == "notDetermined" then wb[#wb + 1] = p.chip("wifi-auth", "Show network name", true, "wifi authorize") end
+    if wifi and wifi.location ~= "authorized" then wb[#wb + 1] = p.chip("wifi-auth", "Allow Location", true, "wifi authorize") end
     p.chips(L, "wifi-btns", wb)
     p.heading(L, "h-bt", "BLUETOOTH")
     if not bt or bt.access ~= "granted" then
@@ -528,7 +590,9 @@ function D.net(ctx)
             if d.right then batt[#batt + 1] = "R " .. d.right .. "%" end
             if d.case then batt[#batt + 1] = "case " .. d.case .. "%" end
             if #batt == 0 and d.battery then batt[1] = d.battery .. "%" end
-            p.add(L, ui.row{ key = d.id, w = W, h = 28, gap = 8,
+            p.add(L, ui.row{ key = d.id, w = W, h = 28, gap = 8, radius = 8, hover = t.soft,
+                onClick = (if d.connected then "bluetooth disconnect " else "bluetooth connect ") .. d.id,
+                help = (if d.connected then "Disconnect " else "Connect ") .. d.name,
                 ui.symbol{ name = KIND[d.kind] or "dot.radiowaves.left.and.right", size = 12, w = 18,
                     color = if d.connected then t.accent else t.muted },
                 ui.text{ text = d.name, size = 12, color = if d.connected then t.fg else t.muted, grow = 1, lines = 1, maxWidth = W - 140 },
@@ -652,16 +716,17 @@ function D.studio(ctx)
     local blur = ctx.data.vars.p2Blur == "1"
     p.title(L, "title", "Studio")
     p.heading(L, "h-theme", "PALETTE")
-    local row1, row2 = {}, {}
+    local rows = {}
     for i, name in p.THEMES do
         local c = p.chip(name, (string.gsub(name, "^koda%-", "")), theme == name, function(c)
             omniwm.store.set("theme", name)
             p.request(c, "theme", name)
         end)
-        if i <= 3 then row1[#row1 + 1] = c else row2[#row2 + 1] = c end
+        local r = math.ceil(i / 3)
+        rows[r] = rows[r] or {}
+        table.insert(rows[r], c)
     end
-    p.chips(L, "themes1", row1)
-    p.chips(L, "themes2", row2)
+    for r, row in rows do p.chips(L, "themes" .. r, row) end
     p.heading(L, "h-glass", "GLASS")
     p.slider(L, "alpha", "Opacity", (alpha - 0.2) / 0.8, math.floor(alpha * 100 + 0.5) .. "%", function(c, e)
         c.state.alpha = math.floor((0.2 + (e.value or 0) * 0.8) * 50 + 0.5) / 50

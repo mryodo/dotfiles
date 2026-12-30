@@ -1,0 +1,76 @@
+##############################################
+#                                            #
+#               koda Dark Theme               #
+#                                            #
+##############################################
+
+# ayu-dark recoloured with mryodo/koda.nvim koda-dark (koda Aachen CD colours)
+
+# This contains the theme config file for superfile! For more details see:
+# https://superfile.dev/configure/custom-theme/
+
+###############################################################################
+#                           Code Syntax Highlighting                          #
+###############################################################################
+
+# Find one you like at: https://github.com/alecthomas/chroma/blob/master/styles.
+
+code_syntax_highlight = "ayu-dark"
+
+###############################################################################
+#                                 Base Colors                                 #
+###############################################################################
+
+#-- Full Screen
+full_screen_fg = "#c5c9c7"
+full_screen_bg = "#090e13"
+
+#-- Gradient
+# Note: This currently only supports two colors.
+gradient_color = ["#c4b28a", "#7fb4ca"]
+
+#-- File Panel
+file_panel_fg = "#c5c9c7"
+file_panel_bg = "#090e13"
+file_panel_border = "#2a2e36"
+file_panel_border_active = "#c4b28a"
+file_panel_top_directory_icon = "#87a987"
+file_panel_top_path = "#c4b28a"
+file_panel_item_selected_fg = "#7fb4ca"
+file_panel_item_selected_bg = "#2a2e36"
+
+#-- Footer
+footer_fg = "#c5c9c7"
+footer_bg = "#090e13"
+footer_border = "#2a2e36"
+footer_border_active = "#87a987"
+
+#-- Sidebar
+sidebar_fg = "#c5c9c7"
+sidebar_bg = "#090e13"
+sidebar_title = "#7fb4ca"
+sidebar_border = "#2a2e36"
+sidebar_border_active = "#b6927b"
+sidebar_item_selected_fg = "#7fb4ca"
+sidebar_item_selected_bg = "#2a2e36"
+sidebar_divider = "#2a2e36"
+
+#-- Modals
+modal_fg = "#c5c9c7"
+modal_bg = "#090e13"
+modal_border_active = "#4b4e57"
+modal_cancel_fg = "#090e13"
+modal_cancel_bg = "#e46876"
+modal_confirm_fg = "#090e13"
+modal_confirm_bg = "#7fb4ca"
+
+#-- Help Menu
+help_menu_hotkey = "#7fb4ca"
+help_menu_title = "#e46876"
+
+#-- Special
+cursor = "#c4b28a"
+correct = "#87a987"
+error = "#e46876"
+hint = "#7fb4ca"
+cancel = "#e46876"

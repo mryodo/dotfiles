@@ -103,7 +103,14 @@ setopt NOBEEP                  # No beep on error
 ZSH_AUTOSUGGEST_USE_ASYNC=1
 
 # Strategy: Try history first, then completion engine
-ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_STRATEGY=(history completion_noclaude)
+
+# Never ghost-text claude / claudecode commands
+ZSH_AUTOSUGGEST_HISTORY_IGNORE='(claude|claudecode)(| *)'
+_zsh_autosuggest_strategy_completion_noclaude() {
+    _zsh_autosuggest_strategy_completion "$1"
+    [[ "$suggestion" == ${~ZSH_AUTOSUGGEST_HISTORY_IGNORE} ]] && unset suggestion
+}
 
 # Styling: Grey text (240 is standard dark grey)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=240"

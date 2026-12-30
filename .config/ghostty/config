@@ -1,5 +1,6 @@
 # Mirrors ~/.config/kitty/kitty.conf. Themes in ./themes are converted from kitty/*.conf.
-theme = koda-dark.conf
+# theme lives in theme.ghostty (shared with the panels)
+config-file = theme.ghostty
 
 # Font
 # font-family = "ZedMono Nerd Font Mono"
@@ -8,27 +9,32 @@ theme = koda-dark.conf
 # font-style-italic = "Extended Italic"
 # font-style-bold-italic = "Extended Bold Oblique"
 # font-family = "Paper Mono"
-font-family = "Maple Mono NF CN"
+# font-family = "Varcoda Mono"
 #font-family = "IoskeleyMonoTerm Nerd Font Mono"
-font-style-italic = "Light Italic"
-font-style = "Light"
-font-feature = calt
+#font-style-italic = "Light Italic"
+font-family = "OpenMonoKinky Nerd Font"
+#font-family = "Vibes Mono"
+#font-family = "Calma Mono"
+#font-family = "DotMatrix Code"
+#font-family = "Moxiva"
+font-style = "Regular"
+#font-feature = calt
 #font-feature = ss01
 #font-feature = ss02
 #font-feature = ss03
 #font-feature = ss04
 #font-feature = cv01
-font-feature = zero
+#font-feature = zero
 #font-feature = cv04
-font-size = 15
+font-size = 13.5
 #adjust-cell-height = 10%
 
 # Window
-# background-opacity = 0.8
+background-opacity = 0.8
 # apply opacity to explicit-bg cells too (slk paints its bg = this bg, so it blends in)
 background-opacity-cells = true
 # background-blur = macos-glass-regular
-background-blur-radius = 32
+background-blur-radius = 132
 window-padding-x = 14
 window-padding-y = 14
 # spread leftover (non-cell-multiple) pixels evenly; padding uses the terminal bg
@@ -45,8 +51,9 @@ term = xterm-256color
 
 # Cursor
 cursor-style = block
-# Fading trail on cursor jumps (Ghostty >= 1.2 cursor uniforms)
-# custom-shader = shaders/cursor_trail.glsl
+# Rounded cursor + glide between positions (Ghostty >= 1.2 cursor uniforms)
+custom-shader = shaders/cursor_smooth.glsl
+custom-shader-animation = true
 
 # Clipboard / selection
 copy-on-select = clipboard
@@ -56,7 +63,7 @@ clipboard-trim-trailing-spaces = true
 
 # Shell integration
 shell-integration = detect
-shell-integration-features = cursor,sudo,title
+shell-integration-features = no-cursor,sudo,title
 
 # Quick terminal
 quick-terminal-position = top
@@ -66,7 +73,7 @@ quick-terminal-size = 520px,820px
 quick-terminal-animation-duration = 0.2
 quit-after-last-window-closed = false
 keybind = global:cmd+backquote=toggle_quick_terminal
-# keybind = global:alt+enter=new_window  (skhd owns alt+enter -> Rex)
+keybind = global:alt+enter=new_window
 
 # Splits / tabs
 keybind = cmd+enter=new_split:right
@@ -88,3 +95,11 @@ keybind = ctrl+~=csi:126;5u
 keybind = ctrl+backquote=csi:96;5u
 
 keybind = shift+enter=text:\x1b\r
+
+# Split visibility: dim unfocused panes harder (fill = theme bg); divider color lives in each theme file
+unfocused-split-opacity = 0.55
+
+# Bell: custom sound instead of the system alert (attention/title stay on)
+bell-features = no-system,audio,attention,title,no-border
+bell-audio-path = /System/Library/Sounds/Blow.aiff
+bell-audio-volume = 1.0

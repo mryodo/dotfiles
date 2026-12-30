@@ -1,15 +1,10 @@
 # skhd config — app launchers that OmniWM can't bind itself
 # (mirrors the bindings rift has natively via its `exec` command)
 
-# alt - return -> : pgrep -xq ghostty || open -a Ghostty.app
-# alt - return -> : open -a "Rex Beta"
-# New Rex window via the Rex CLI (needs Settings > Rex Server > Remote Control);
-# opens the app instead when it is not running
-alt - return : "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" do client.window.new || open -a Rex
 shift + alt - return : /Applications/kitty.app/Contents/MacOS/kitty --single-instance
 # alt - 0x29 : open ~
 # New Arbora window if running (clicks File > New Window), else launch it
-alt - 0x29 : pgrep -xq arbora && osascript -e 'tell application "System Events" to tell process "arbora" to click menu item "New Window" of menu "File" of menu bar 1' || open -a Arbora
+# alt - 0x29 : pgrep -xq arbora && osascript -e 'tell application "System Events" to tell process "arbora" to click menu item "New Window" of menu "File" of menu bar 1' || open -a Arbora
 # alt - z : hud launcher
 # alt + shift - m : hud messages
 
@@ -20,9 +15,7 @@ ctrl + alt - t : ~/.config/ghostty/toggle-theme.sh
 ctrl + alt - b : ~/.config/omniwm/pebble-toggle.sh
 
 
-# Panels in Rex's quick terminal, a tab each (~/reminders-tui/quick-add.rex.sh).
-# Frames in points from the bottom left, centered on the 1512x982 main screen;
-# Rex won't go below about 720x281. Ghostty's way, now off: quick-add.ghostty,
-# ~/.config/ghostty/bwcopy.ghostty (launchctl enable gui/$UID/local.bwcopy ...)
-alt - z : ~/reminders-tui/quick-add.rex.sh show quick-add '{{396, 350}, {720, 281}}'
-alt - p : ~/reminders-tui/quick-add.rex.sh show bwcopy '{{378, 238}, {756, 475}}' ~/.local/bin/bwcopy.sh --pick
+# Panels (alt+z quick-add, alt+p bwcopy) are global keybinds of
+# windowless Ghostty instances: ~/reminders-tui/quick-add.ghostty,
+# ~/.config/ghostty/bwcopy.ghostty, started by ~/Library/LaunchAgents/local.*
+# alt+; lsd panel: ~/.config/ghostty/lsd.ghostty (local.lsd-panel)

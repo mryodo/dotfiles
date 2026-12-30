@@ -1,0 +1,9 @@
+# lsd settings. Press g, in lsd to change them on screen.
+# Keys go in [keys], like "ctrl+d" = "half_page_down" or x = "unbind".
+# Scripts in the actions folder next to this file are your own actions.
+
+view = "list"
+show-hidden-files = true
+sort = "date"
+icons = "nerd"
+group-by = "date"

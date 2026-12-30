@@ -8,7 +8,7 @@ Pebble, restyled after [denonmaryland/omarchy-dotfiles](https://github.com/denon
   outside, to close. `omniwmctl shell trigger p2-frame open <bell|clock|media|stats|net|sound|studio|corner>`.
 - **Control corner** (rail's bottom ring = battery): a quarter circle with brightness, volume and mic as
   draggable arcs, toggles for Wi-Fi, Bluetooth, Do Not Disturb, keep-awake, Studio and Screenshot, and the battery.
-- **Notification coin** in the notch band (top-left): click for the list, right-click to dismiss all.
+- **Notification coin** in the notch band (top-left): click for the list, right-click to hide all (pebble2-only: native dismiss trips the 0.9 click bug).
 - **Calendar drawer**: month grid with week numbers, year progress, weather, agenda.
 - **Rail**: denon's workspace dots with a raised active pill, plain stacked clock with weather.
 - **Studio**: palette, opacity, rail width and blur (was the palette popout).

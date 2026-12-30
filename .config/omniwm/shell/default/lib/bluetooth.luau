@@ -4,7 +4,7 @@
 local look = require("./look")
 local actions = require("./actions")
 
-local bluetooth = {}
+local bluetooth = { runeScale = 0.85, runeStroke = 1.7 }
 local RUNE = "M7 7.5 L17 16.5 L12 21 L12 3 L17 7.5 L7 16.5"
 local KINDS = {
     headphones = "headphones",
@@ -20,7 +20,8 @@ local function lowBattery(level: number): boolean
 end
 
 function bluetooth.rune(size: number, color: string)
-    return ui.path{ w = size, h = size, viewBox = { 0, 0, 24, 24 }, d = RUNE, border = color, borderWidth = 2.2 }
+    return ui.path{ w = size, h = size, viewBox = { 0, 0, 24, 24 }, d = RUNE, border = color,
+        borderWidth = bluetooth.runeStroke }
 end
 
 function bluetooth.cell(level: number)
@@ -43,14 +44,14 @@ function bluetooth.state(ctx)
         end
     end
     return { power = data.power, granted = data.access == "granted", connected = connected,
-        help = if data.access ~= "granted" then omniwm.l10n("Bluetooth")
-            elseif not data.power then omniwm.l10n("Bluetooth: Off")
-            else omniwm.l10n("Bluetooth: %lld connected", connected) }
+        help = if data.access ~= "granted" then "Bluetooth"
+            elseif not data.power then "Bluetooth: Off"
+            else string.format("Bluetooth: %d connected", connected) }
 end
 
 function bluetooth.glyph(state, size: number)
     local glyph = { w = size, h = size,
-        bluetooth.rune(size, if state.power then "foreground" else "secondaryForeground") }
+        bluetooth.rune(size * bluetooth.runeScale, if state.power then "foreground" else "secondaryForeground") }
     if state.power and state.connected > 0 then
         glyph[#glyph + 1] = ui.box{ align = "bottomTrailing", w = size / 4, h = size / 4, radius = size / 8,
             fill = "accent" }
@@ -63,24 +64,24 @@ function bluetooth.model(ctx)
     if not m then
         return nil
     end
-    m.status = if not m.granted then nil elseif m.power then omniwm.l10n("On") else omniwm.l10n("Off")
+    m.status = if not m.granted then nil elseif m.power then "On" else "Off"
     m.devices = {}
     if m.power then
         for _, entry in ctx.data.bluetooth.devices or {} do
             local battery = if entry.connected then entry.battery else nil
             m.devices[#m.devices + 1] = { id = entry.id, kind = entry.kind, name = entry.name, connected = entry.connected,
                 symbol = KINDS[entry.kind] or "dot.radiowaves.left.and.right",
-                status = if entry.connected then omniwm.l10n("Connected") else omniwm.l10n("Not Connected"),
+                status = if entry.connected then "Connected" else "Not Connected",
                 battery = battery, batteryText = battery and ctx.format.percent(battery / 100),
                 lowBattery = battery ~= nil and lowBattery(battery) }
         end
     end
     m.actions = {}
     if not m.granted then
-        m.actions[#m.actions + 1] = { symbol = "lock.fill", text = omniwm.l10n("Allow Bluetooth access to list devices"),
+        m.actions[#m.actions + 1] = { symbol = "lock.fill", text = "Allow Bluetooth access to list devices",
             command = "bluetooth authorize", wrap = true, prompt = true }
     end
-    m.actions[#m.actions + 1] = { symbol = "gearshape", text = omniwm.l10n("Bluetooth Settings…"),
+    m.actions[#m.actions + 1] = { symbol = "gearshape", text = "Bluetooth Settings…",
         command = "bluetooth settings" }
     return m
 end
@@ -104,16 +105,16 @@ function bluetooth.content(ctx, width: number?, m)
     width = width or look.width
     m = m or bluetooth.model(ctx)
     if not m then
-        return actions.notice(omniwm.l10n("Unavailable"), width)
+        return actions.notice("Unavailable", width)
     end
-    local header = { w = width, look.text{ text = omniwm.l10n("Bluetooth"), size = 14, weight = "semibold", grow = 1 } }
+    local header = { w = width, look.text{ text = "Bluetooth", size = 14, weight = "semibold", grow = 1 } }
     if m.status then
         header[#header + 1] = look.text{ text = m.status, size = 13, color = "secondaryForeground" }
     end
     local rows = { w = width, gap = 12, center = false, ui.row(header) }
     if m.power then
         local devices = { w = width,
-            look.text{ text = omniwm.l10n("Devices"), size = 11, weight = "medium", color = "secondaryForeground" } }
+            look.text{ text = "Devices", size = 11, weight = "medium", color = "secondaryForeground" } }
         for _, entry in m.devices do
             devices[#devices + 1] = device(entry, width)
         end

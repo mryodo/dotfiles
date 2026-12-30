@@ -1,12 +1,13 @@
 -- Pebble 2: shared look for the rail widgets and the frame's drawers.
--- Colours are palette roles from themes/koda*.toml, so `omniwmctl shell theme koda-nord` restyles everything.
+-- Colours are palette roles from themes/koda*.luau, so `omniwmctl shell theme koda-nord` restyles everything.
 local t = {
     fg = "foreground", muted = "mutedForeground", accent = "accent", ink = "accentForeground",
     well = "elevatedSurface", panel = "background", border = "border", hair = "foreground/0.14",
     soft = "foreground/0.08", error = "error",
+    blue = "blue", pink = "pink", teal = "teal", -- second colours: date / section labels
 }
 
-local THEMES = { "koda", "koda-dark", "koda-moss", "koda-nord", "koda-glade", "koda-light" }
+local THEMES = { "koda", "koda-dark", "koda-moss", "koda-nord", "koda-glade", "koda-light", "kanso", "vague", "oxocarbon", "token-flint", "ayugloom", "thorn", "cendre", "jb" }
 local FRAME = "p2-frame"
 local W = 320 -- drawer content width
 
@@ -113,6 +114,21 @@ local function request(ctx, verb: string, arg: string)
     return nonce
 end
 
+-- A JSON var from p2-sys, decoded. OmniWM caps a var at 4096 bytes, so the provider's put() sends
+-- key = "#N" with the text in key1..keyN. nil while missing or mid-rewrite (mixed parts don't parse).
+local function jsonvar(ctx, key: string)
+    local v = ctx.data.vars[key]
+    local n = v and tonumber(string.match(v, "^#(%d+)$"))
+    if n then
+        local parts = {}
+        for i = 1, n do parts[i] = ctx.data.vars[key .. i] or "" end
+        v = table.concat(parts)
+    end
+    if not v then return nil end
+    local ok, r = pcall(json.decode, v)
+    return if ok then r else nil
+end
+
 -- ---- drawer rows ----------------------------------------------------------------------------
 -- Drawers are drawn as one path with the frame, so their height must be known: every row
 -- carries an explicit h and `add` keeps the running total.
@@ -125,7 +141,7 @@ end
 
 local function heading(L, key, text, right)
     return add(L, ui.row(kids({ key = key, w = W, h = 26, center = false },
-        ui.text{ text = text, size = 10, weight = "semibold", color = t.accent, grow = 1 }, right)), 26)
+        ui.text{ text = text, size = 10, weight = "semibold", color = t.teal, grow = 1 }, right)), 26)
 end
 
 -- Big light title, denon style ("Usage limits", "November 27").
@@ -152,9 +168,9 @@ local function kv(L, key, k, v)
         ui.text{ text = k, size = 11, color = t.muted, grow = 1 }, ui.text{ text = v, size = 11, color = t.fg, lines = 1, maxWidth = W * 0.65 } }, 24)
 end
 
-local function slider(L, key, name, value, text, onChange)
+local function slider(L, key, name, value, text, onChange, extra) -- extra: optional element after the value text
     return add(L, ui.column{ key = key, w = W, h = 44, gap = 4, center = false,
-        ui.row{ w = W, ui.text{ text = name, size = 11, color = t.muted, grow = 1 }, ui.text{ text = text, size = 11, color = t.fg } },
+        ui.row{ w = W, gap = 6, ui.text{ text = name, size = 11, color = t.muted, grow = 1 }, ui.text{ text = text, size = 11, color = t.fg }, extra },
         ui.slider{ key = key .. "-slider", w = W, h = 18, color = t.accent, value = math.clamp(value, 0, 1), onChange = onChange } }, 44)
 end
 
@@ -271,7 +287,7 @@ end
 return {
     t = t, W = W, THEMES = THEMES, FRAME = FRAME,
     zoom = zoom, kids = kids, label = label, groove = groove, arc = arc, ring = ring, ctl = ctl, wheel = wheel, rate = rate,
-    drawer = drawer, request = request,
+    drawer = drawer, request = request, jsonvar = jsonvar,
     list = list, add = add, heading = heading, title = title, chip = chip, chips = chips, kv = kv, slider = slider,
     meter = meter, rule = rule, space = space, note = note, squiggle = squiggle, sample = sample, area = area,
 }

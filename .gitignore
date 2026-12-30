@@ -5,3 +5,10 @@
 .zsh_sessions/
 node_modules/
 .config/zathura/chrome.dylib
+# secrets / junk
+.config/opencode/service.json
+.config/omniwm/shell/.backups/
+.config/omniwm/req.bin
+*.bak
+*.pre-secspan
+__pycache__/

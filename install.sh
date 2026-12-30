@@ -20,6 +20,9 @@ clone slk             ~/slk koda
 clone rwth.nvim       ~/rwth.nvim
 
 mkdir -p ~/.local/bin
+# lsd (vkpdeveloper, Finder-like TUI) + leaf reader (DeepanshuMishraa/leaf) it opens docs in.
+# Not brew lsd/leaf-markdown-viewer: same names, different tools; ~/.local/bin wins on PATH.
+[ -x ~/.local/bin/lsd ] || curl -fsSL https://lsd.today/install.sh | sh
 (cd ~/amtui         && go build -o ~/.local/bin/amtui .)
 (cd ~/reminders-tui && go build -o ~/.local/bin/reminders-tui .)
 (cd ~/slk           && go build -o ~/.local/bin/slk-koda ./cmd/slk)

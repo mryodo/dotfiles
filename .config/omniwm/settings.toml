@@ -232,7 +232,7 @@ source = "/Users/mryodo/dotfiles/.config/omniwm/shell/pebble/widgets/pebble-sys"
 command = ["provider.sh"]
 denied = false
 name = "p2-sys"
-sha256 = "930ffc2cb868b26ed48415285392fd1dd8d5907574963be5faadeaabdb48f94a"
+sha256 = "028b906ed6efaf3527576e9dc6ed9b52424b31361af7fef702bc7604c7f4d85d"
 source = "/Users/mryodo/dotfiles/.config/omniwm/shell/pebble2/widgets/p2-sys"
 
 [statusBar]
@@ -1292,22 +1292,6 @@ id = "toggleOverview"
 binding = "Unassigned"
 id = "toggleSystemStats"
 
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.hidden-bar"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.p2-frame"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.p2-workspaces"
-
-[[hotkeys]]
-binding = "Unassigned"
-id = "toggleShellWidget.system-stats"
-
 [[workspaces]]
 displayName = "1"
 id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0"
@@ -1329,7 +1313,7 @@ type = "main"
 [[workspaces]]
 displayName = "3"
 id = "BEB842B5-E894-4791-9FD1-397C3CDD3538"
-layoutType = "dwindle"
+layoutType = "niri"
 name = "3"
 
 [workspaces.monitorAssignment]

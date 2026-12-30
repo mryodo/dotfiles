@@ -12,7 +12,7 @@ dark(s) = replace(s, "window.matchMedia(\"(prefers-color-scheme: dark)\").matche
 
 js = """
 const l = document.createElement("style") // inline, not a data: <link>, so theme.js can read its rules
-l.textContent = await (await fetch("$(dataurl("text/css", dark(read(joinpath(DIR, "koda.css"), String))))")).text()
+l.textContent = await (await fetch("$(dataurl("text/css", dark(read(joinpath(DIR, "theme.css"), String))))")).text()
 document.head.append(l)
 const no = () => false
 export default () => ({ custom_editor_header_component: no, custom_welcome: no, custom_recent: no, custom_filepicker: no })

@@ -457,12 +457,12 @@ function theme_10k() {
         local git_part=""
         if (( GIT_IS_REPO )); then
             local indicators=""
-            (( GIT_HAS_MODIFIED ))  && indicators+="%F{red}●"
+            (( GIT_HAS_MODIFIED ))  && indicators+="%F{magenta}●"
             (( GIT_HAS_UNTRACKED )) && indicators+="%F{cyan}●"
-            (( GIT_HAS_STAGED ))    && indicators+="%F{green}●"
+            (( GIT_HAS_STAGED ))    && indicators+="%F{blue}●"
 
             # Format: [  main ●? ]
-            git_part="[ %F{magenta} ${GIT_BRANCH}%f ${indicators}%f ] "
+            git_part="[ %F{blue} ${GIT_BRANCH}%f ${indicators}%f ] "
         fi
 
         # ── B. Execution Time ──────────────────────────────────────────
@@ -497,17 +497,17 @@ function theme_10k() {
     # Check TMUX
     local in_tmux=""; [[ -n "$TMUX" ]] && in_tmux="tmux "
 
-    # Suffix: Yellow/Green Arrow based on previous exit code
+    # Suffix: Yellow/Magenta Arrow based on previous exit code
     # %(!...): Check if Root
     PROMPT_SYMBOL=$(get_random_prompt_symbol)
-    local suffix="%(!.%F{yellow}%n%f .)%(!.%F{yellow}${PROMPT_SYMBOL}%f.%F{green}${PROMPT_SYMBOL}%f)%f"
+    local suffix="%(!.%F{yellow}%n%f .)%(!.%F{yellow}${PROMPT_SYMBOL}%f.%F{magenta}${PROMPT_SYMBOL}%f)%f"
 
     # Left Prompt Construction:
     # 1. SSH User/Host (Green)
     # 2. Directory Name Only (Blue, Bold) -> %1~
     # 3. Jobs indicator (Yellow) -> %1j
     # 4. Error code (Yellow !) -> %?
-    PS1="%F{green}${SSH_TTY:+%n@%m}%f%F{yellow}%B%(1j.*.)%(?..!)%b%f %B%F{yellow}${in_tmux}%f${suffix} "
+    PS1="%F{blue}${SSH_TTY:+%n@%m}%f%F{yellow}%B%(1j.*.)%(?..!)%b%f %B%F{yellow}${in_tmux}%f${suffix} "
 }
 
 

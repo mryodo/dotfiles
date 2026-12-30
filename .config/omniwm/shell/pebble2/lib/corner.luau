@@ -139,21 +139,26 @@ local function render(ctx, open)
     for _, dev in (bt and bt.devices) or {} do if dev.connected then connected += 1 end end
     local awake = ctx.data.awake and ctx.data.awake.on
     local dnd = ctx.data.vars.dnd == "1"
-    items[#items + 1] = toggle("t-wifi", 16, if wifi and not wifi.power then "wifi.slash" else "wifi", wifi ~= nil and wifi.power,
+    items[#items + 1] = toggle("t-wifi", 14, if wifi and not wifi.power then "wifi.slash" else "wifi", wifi ~= nil and wifi.power,
         (if wifi and wifi.connected then wifi.ssid or "Wi-Fi" else "Wi-Fi") .. " (click: on/off · right-click: networks)",
         function(c) d.wifiRequest(c, "power", if c.data.wifi and c.data.wifi.power then "off" else "on") end, function(c) open(c, "net") end)
-    items[#items + 1] = toggle("t-bt", 28, "dot.radiowaves.left.and.right", connected > 0,
+    items[#items + 1] = toggle("t-bt", 25.5, "dot.radiowaves.left.and.right", connected > 0,
         connected .. " Bluetooth device" .. (if connected == 1 then "" else "s") .. " (click: devices · right-click: settings)",
         function(c) open(c, "net") end, "bluetooth settings")
-    items[#items + 1] = toggle("t-dnd", 40, "moon.fill", dnd, "Do Not Disturb (right-click: Focus settings)",
+    items[#items + 1] = toggle("t-dnd", 37, "moon.fill", dnd, "Do Not Disturb (right-click: Focus settings)",
         "notifications open com.mryodo.pebble-dnd", "focus settings")
-    items[#items + 1] = toggle("t-awake", 52, "cup.and.saucer.fill", awake == true,
+    local night = ctx.data.nightShift
+    items[#items + 1] = toggle("t-night", 48.5, "moon.haze.fill", night ~= nil and night.enabled,
+        if night and night.available then "Night Shift (right-click: Displays settings)" else "Night Shift unavailable",
+        if night and night.available then (if night.enabled then "night-shift off" else "night-shift on") else nil,
+        "brightness settings")
+    items[#items + 1] = toggle("t-awake", 60, "cup.and.saucer.fill", awake == true,
         "Keep awake (right-click: 1 hour)" .. (if ctx.data.awake and ctx.data.awake["until"]
             then ", until " .. (ctx.format.date(ctx.data.awake["until"], "HH:mm") or "") else ""),
         if awake then "session awake off" else "session awake on", "session awake 60")
-    items[#items + 1] = toggle("t-studio", 64, "paintpalette.fill", false, "Studio: palette, glass, rail width",
+    items[#items + 1] = toggle("t-studio", 71.5, "paintpalette.fill", false, "Studio: palette, glass, rail width",
         function(c) open(c, "studio") end, nil)
-    items[#items + 1] = toggle("t-shot", 76, "camera.viewfinder", false, "Screenshot & recording",
+    items[#items + 1] = toggle("t-shot", 83, "camera.viewfinder", false, "Screenshot & recording",
         "notifications open com.apple.screenshot.launcher", "screenshot settings")
     -- Battery in the corner.
     local pct, charging, pw = ctx.data.battery or 0, ctx.data.charging, ctx.data.power
@@ -166,7 +171,7 @@ local function render(ctx, open)
             ui.text{ text = tostring(pct), size = 54, weight = "ultraLight", color = if pct <= 20 and not charging then t.error else t.fg },
             ui.text{ text = "%", size = 22, weight = "ultraLight", color = t.fg, dy = 8 } },
         ui.row{ gap = 14,
-            ui.text{ text = if pw and pw.lowPower then "Low Power" else "Balanced", size = 11, weight = "semibold", color = t.accent },
+            ui.text{ text = if pw and pw.lowPower then "Low Power" else "Balanced", size = 11, weight = "semibold", color = t.teal },
             ui.row{ gap = 5, onClick = function(c) open(c, "stats") end, help = "System",
                 ui.box{ w = 7, h = 7, radius = 3.5, fill = t.error },
                 ui.text{ text = string.format("CPU %d%%", math.floor(ctx.data.cpu or 0)), size = 11, color = t.fg } } } }

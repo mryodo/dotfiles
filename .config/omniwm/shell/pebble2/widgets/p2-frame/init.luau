@@ -84,7 +84,11 @@ function render(ctx)
         return s
     end
 
-    local root = { key = "root", w = W, h = H, ui.stack(surface("frame", W, H, d)),
+    -- 0.9 hit-tests every non-decorative element by its rectangle, holes included: a full-display
+    -- frame stack would swallow every click. It has no input, so keep it decorative.
+    local frame = surface("frame", W, H, d)
+    frame.decorative = true
+    local root = { key = "root", w = W, h = H, ui.stack(frame),
         ui.path{ key = "lip", decorative = true, align = "topLeading", w = W, h = H, d = holeD, border = lip, borderWidth = 1 } }
 
     local o = ctx.state.open
@@ -164,7 +168,9 @@ function trigger(ctx, event)
     elseif event.name == "close" then
         open(ctx, nil)
     elseif event.name == "cleared" then -- "Clear all" from the rail coin
-        omniwm.store.set("clearedAt", tonumber(event.value) or ctx.data.seconds)
+        drawers.onCleared(ctx, event.value)
+    elseif event.name == "hidden" and event.value then
+        drawers.onHidden(event.value)
     elseif event.name == "reloaded" and not ctx.state.poll then
         poll(ctx)
     end

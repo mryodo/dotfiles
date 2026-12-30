@@ -9,7 +9,7 @@ function render(ctx)
             onClick = p.drawer("clock"), help = ctx.data.date .. " (click: calendar)" },
         p.label(z, string.format("%02d", tonumber(f(s, "H")) or 0), 13, t.fg, "regular"),
         p.label(z, string.format("%02d", tonumber(f(s, "m")) or 0), 13, t.fg, "regular"),
-        p.label(z, string.upper(f(s, "EEE") or ""), 8, t.accent, "semibold"),
+        p.label(z, string.upper(f(s, "EEE") or ""), 8, t.pink, "semibold"),
         if w and w.access == "ok" then ui.box{ w = 1, h = 5 * z } else nil,
         if w and w.access == "ok" then ui.symbol{ name = w.symbol, size = 11 * z, color = t.muted } else nil,
         if w and w.access == "ok" then p.label(z, string.format("%d°", math.floor(w.temp + 0.5)), 9, t.muted, "medium") else nil))

@@ -14,8 +14,8 @@ quick-terminal-screen = main
 quick-terminal-size = 560px,280px
 quick-terminal-animation-duration = 0.15
 
-theme = koda-dark.conf
-font-family = "Maple Mono NF CN"
+config-file = theme.ghostty
+font-family = "Varcoda Mono"
 font-style = "Light"
 font-feature = calt
 font-size = 15
@@ -27,3 +27,6 @@ background-blur-radius = 32
 macos-option-as-alt = true
 confirm-close-surface = false
 shell-integration = none
+
+# no dock icon / cmd-tab entry
+macos-hidden = always

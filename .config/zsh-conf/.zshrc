@@ -155,6 +155,8 @@ case ":$PATH:" in
 esac
 # pnpm end
 
+export MISTRAL_API_KEY="mstrl_ELJ1O9djkCXgbu6kHNU9knvXatzekYxz_1yyBD8"     # add to ~/.bashrc or ~/.zshrc
+# Windows (PowerShell): setx MISTRAL_API_KEY "your-key-here"
 # siggy: force kitty images (Rex terminal is not auto-detected)
 export SIGGY_IMAGE_PROTOCOL=kitty
 alias siggy=siggy-koda  # siggy v1.15.0 + OSC 777 notifications (~/siggy, src/app.rs)

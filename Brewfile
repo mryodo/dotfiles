@@ -87,8 +87,6 @@ brew "khal"
 brew "latexindent"
 # Simple terminal UI for git commands
 brew "lazygit"
-# Terminal Markdown previewer with a GUI-like experience
-brew "leaf-markdown-viewer"
 # Clone of ls with colorful output, file type icons, and more
 brew "lsd"
 # LSP for LanguageTool with support for Latex, Markdown and Others

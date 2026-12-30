@@ -17,7 +17,7 @@ function render(ctx)
         onClick = if denied then "notifications settings" else p.drawer("bell"),
         onRightClick = function(c) d.clearAll(c) end,
         help = if denied then "No Full Disk Access for OmniWM (click to open settings)"
-            else count .. " notifications (click: list · right-click: clear all)" })
+            else count .. " notifications (click: list · right-click: hide all)" })
 end
 
 -- `omniwmctl shell trigger p2-bell clear` = "Clear all" from the keyboard.
@@ -25,5 +25,6 @@ end
 function trigger(ctx, event)
     if event.name == "refresh" then omniwm.run("notifications refresh") end
     if event.name == "clear" then d.clearAll(ctx) end
-    if event.name == "cleared" then omniwm.store.set("clearedAt", tonumber(event.value) or ctx.data.seconds) end
+    if event.name == "cleared" then d.onCleared(ctx, event.value) end
+    if event.name == "hidden" and event.value then d.onHidden(event.value) end
 end
