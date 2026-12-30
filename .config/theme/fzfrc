@@ -1,0 +1,17 @@
+--color=bg+:#0f2c49
+--color=bg:#000c17
+--color=border:#ffffff
+--color=fg:#c7ddf2
+--color=fg+:#ffffff
+--color=gutter:#000c17
+--color=header:#ffffff
+--color=hl+:#fdd48f
+--color=hl:#fdd48f
+--color=info:#9c9e9f
+--color=marker:#e96088
+--color=pointer:#ffffff
+--color=prompt:#ffffff
+--color=query:#c7ddf2:regular
+--color=scrollbar:#c7ddf2
+--color=separator:#ffffff
+--color=spinner:#9c9e9f

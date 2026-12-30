@@ -1,0 +1,90 @@
+# Mirrors ~/.config/kitty/kitty.conf. Themes in ./themes are converted from kitty/*.conf.
+theme = koda-dark.conf
+
+# Font
+# font-family = "ZedMono Nerd Font Mono"
+# font-style = "Extended Light"
+# font-style-bold = "Extended Bold"
+# font-style-italic = "Extended Italic"
+# font-style-bold-italic = "Extended Bold Oblique"
+# font-family = "Paper Mono"
+font-family = "Maple Mono NF CN"
+#font-family = "IoskeleyMonoTerm Nerd Font Mono"
+font-style-italic = "Light Italic"
+font-style = "Light"
+font-feature = calt
+#font-feature = ss01
+#font-feature = ss02
+#font-feature = ss03
+#font-feature = ss04
+#font-feature = cv01
+font-feature = zero
+#font-feature = cv04
+font-size = 15
+#adjust-cell-height = 10%
+
+# Window
+# background-opacity = 0.8
+# apply opacity to explicit-bg cells too (slk paints its bg = this bg, so it blends in)
+background-opacity-cells = true
+# background-blur = macos-glass-regular
+background-blur-radius = 32
+window-padding-x = 14
+window-padding-y = 14
+# spread leftover (non-cell-multiple) pixels evenly; padding uses the terminal bg
+# ("extend" stretched nvim's statusline/tabline bg into the padding → fat bars)
+window-padding-balance = true
+# window-padding-color = background
+window-width = 82
+window-height = 24
+window-save-state = never
+macos-titlebar-style = hidden
+macos-option-as-alt = true
+confirm-close-surface = false
+term = xterm-256color
+
+# Cursor
+cursor-style = block
+# Fading trail on cursor jumps (Ghostty >= 1.2 cursor uniforms)
+# custom-shader = shaders/cursor_trail.glsl
+
+# Clipboard / selection
+copy-on-select = clipboard
+clipboard-read = allow
+clipboard-write = allow
+clipboard-trim-trailing-spaces = true
+
+# Shell integration
+shell-integration = detect
+shell-integration-features = cursor,sudo,title
+
+# Quick terminal
+quick-terminal-position = top
+quick-terminal-screen = main
+# height,width ≈ the 82x24 main window (Maple Mono 15 + 14px padding); tweak if cell metrics change
+quick-terminal-size = 520px,820px
+quick-terminal-animation-duration = 0.2
+quit-after-last-window-closed = false
+keybind = global:cmd+backquote=toggle_quick_terminal
+# keybind = global:alt+enter=new_window  (skhd owns alt+enter -> Rex)
+
+# Splits / tabs
+keybind = cmd+enter=new_split:right
+keybind = cmd+shift+enter=new_split:down
+keybind = f4=toggle_maximize
+
+# ctrl+punctuation as CSI u (same as kitty send_text maps)
+keybind = ctrl+quote=csi:39;5u
+keybind = ctrl+(=csi:40;5u
+keybind = ctrl+)=csi:41;5u
+keybind = ctrl+comma=csi:44;5u
+keybind = ctrl++=csi:43;5u
+keybind = ctrl+minus=csi:45;5u
+keybind = ctrl+period=csi:46;5u
+keybind = ctrl+semicolon=csi:59;5u
+keybind = ctrl+equal=csi:61;5u
+keybind = ctrl+slash=csi:47;5u
+keybind = ctrl+~=csi:126;5u
+keybind = ctrl+backquote=csi:96;5u
+
+keybind = shift+enter=text:\x1b\r

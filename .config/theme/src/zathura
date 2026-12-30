@@ -1,0 +1,35 @@
+# UI. Every element carries ghostty background-opacity 0.8 itself and the window
+# bg is clear: GTK/quartz sometimes repaints a page without what is under it (blink)
+set default-bg               "rgba(0,0,0,0)"
+set default-fg               "#ffffff"
+set statusbar-bg             "rgba(16,16,16,0.8)"
+set statusbar-fg             "#b0b0b0"
+set inputbar-bg              "rgba(16,16,16,0.8)"
+set inputbar-fg              "#ffffff"
+set notification-bg          "rgba(16,16,16,0.8)"
+set notification-fg          "#ffffff"
+set notification-error-bg    "rgba(16,16,16,0.8)"
+set notification-error-fg    "#ff7676"
+set notification-warning-bg  "rgba(16,16,16,0.8)"
+set notification-warning-fg  "#d9ba73"
+set completion-bg            "rgba(16,16,16,0.8)"
+set completion-fg            "#b0b0b0"
+set completion-group-bg      "rgba(16,16,16,0.8)"
+set completion-group-fg      "#666666"
+set completion-highlight-bg  "#272727"
+set completion-highlight-fg  "#ffffff"
+set index-bg                 "rgba(16,16,16,0.8)"
+set index-fg                 "#b0b0b0"
+set index-active-bg          "#272727"
+set index-active-fg          "#ffffff"
+
+# Search hits / links
+set highlight-color          "rgba(217,186,115,0.35)"
+set highlight-fg             "#101010"
+set highlight-active-color   "rgba(90,191,181,0.5)"
+
+# Pages: dark recolor by default, ctrl+r toggles back to original colors
+set recolor                  true
+set recolor-keephue          true
+set recolor-darkcolor        "#ffffff"
+set recolor-lightcolor       "rgba(16,16,16,0.8)"

@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""theme <name>: switch the whole setup's palette.
+
+koda is the source of truth: every tool's koda-dark file is recoloured role by role
+(koda hex -> theme hex) into a sibling file named after the theme, and each tool's
+selector is pointed at it. `theme koda` points everything back at the untouched originals.
+Pre-switch snapshot of every edited file: ~/.config/theme/backup-koda/.
+"""
+import os, re, subprocess, sys, time
+
+C = os.path.expanduser("~/.config/")
+STATE = os.path.expanduser("~/.local/state/theme/current")
+
+# koda role -> hex, in the order the recolour map is built
+ROLES = dict(
+    bg="#101010", deep="#0a0a0a", s1="#151515", s1b="#161616", s1c="#181818", s2="#1a1a1a", s2b="#1f1f1f",
+    border="#242424", line="#272727", active="#333333", dim="#474747", comment="#50585d", muted="#666666",
+    keyword="#777777", fg="#b0b0b0", fg2="#b3b3b3", text="#e0e0e0", bright="#ffffff", accent="#d9ba73",
+    info="#8ebeec", link="#458ee6", success="#86cd82", danger="#ff7676", error2="#d75f5f", orange="#ff5733",
+    pink="#f2a4db", cyan="#5abfb5", note="#a5adce", markbg="#4a4026", diffadd="#1c2b1c", diffdel="#2f1a1a",
+    red="#701516", green="#14ba19",
+)
+
+THEMES = {
+    "koda": dict(ghostty=("koda-glade", "koda-dark"), pal=ROLES),
+    "kanso": dict(ghostty=("kanso_pearl", "kanso_zen"), pal=dict(  # kanso.nvim zen
+        bg="#090e13", deep="#06090c", s1="#0f141a", s1b="#0f141a", s1c="#12171d", s2="#1c1e25", s2b="#1c1e25",
+        border="#22262d", line="#2a2e36", active="#393b44", dim="#4b4e57", comment="#75797f", muted="#75797f",
+        keyword="#909398", fg="#c5c9c7", fg2="#a4a7a4", text="#c5c9c7", bright="#f2f1ef", accent="#c4b28a",
+        info="#7fb4ca", link="#8ba4b0", success="#87a987", danger="#e46876", error2="#c4746e", orange="#b6927b",
+        pink="#a292a3", cyan="#7aa89f", note="#938aa9", markbg="#49443c", diffadd="#2b3328", diffdel="#43242b",
+        red="#c34043", green="#76946a")),
+    "vague": dict(ghostty=("koda-glade", "vague"), pal=dict(  # vague.nvim; no light variant
+        bg="#141415", deep="#0f0f10", s1="#18181a", s1b="#1a1a1c", s1c="#1c1c1f", s2="#1c1c24", s2b="#1c1c24",
+        border="#252530", line="#252530", active="#333738", dim="#4a4a5c", comment="#6e6e88", muted="#6e6e88",
+        keyword="#878787", fg="#cdcdcd", fg2="#c3c3d5", text="#cdcdcd", bright="#d7d7d7", accent="#e8b589",
+        info="#7e98e8", link="#6e94b2", success="#7fa563", danger="#d8647e", error2="#d8647e", orange="#e0a363",
+        pink="#bb9dbd", cyan="#b4d4cf", note="#aeaed1", markbg="#405065", diffadd="#232b20", diffdel="#2e1f24",
+        red="#a8455a", green="#5f8a48")),
+    "oxocarbon": dict(ghostty=("oxocarbon-light", "oxocarbon-plus"), pal=dict(  # dim text lifted for contrast
+        bg="#161616", deep="#131313", s1="#1b1b1b", s1b="#1e1e1e", s1c="#212121", s2="#262626", s2b="#262626",
+        border="#2e2e2e", line="#393939", active="#525252", dim="#525252", comment="#7a7a7a", muted="#7a7a7a",
+        keyword="#8d8d8d", fg="#dde1e6", fg2="#c1c7cd", text="#dde1e6", bright="#f2f4f8", accent="#be95ff",
+        info="#82cfff", link="#78a9ff", success="#42be65", danger="#ee5396", error2="#ee5396", orange="#ff7eb6",
+        pink="#ff7eb6", cyan="#3ddbd9", note="#a6c8ff", markbg="#2f3f5c", diffadd="#122f2f", diffdel="#361c28",
+        red="#a2191f", green="#24a148")),
+    # Below: roles taken from each scheme's own nvim highlights (Normal, Visual, Comment, Diagnostic*, ...)
+    "token-flint": dict(ghostty=("token-flint-light", "token-flint-dark"), pal=dict(
+        bg="#272c33", deep="#20252b", s1="#2d3239", s1b="#2d3239", s1c="#2d3239", s2="#1c2127", s2b="#1c2127",
+        border="#30353b", line="#3a4048", active="#454b53", dim="#69717c", comment="#9aa4ae", muted="#858f9b",
+        keyword="#afb6bc", fg="#c3c8cc", fg2="#afb6bc", text="#c3c8cc", bright="#e4e8eb", accent="#f8d28a",
+        info="#88acc4", link="#98bbd4", success="#a9b98c", danger="#e3888c", error2="#e3888c", orange="#eb9e83",
+        pink="#e29a80", cyan="#81c2c2", note="#adcde3", markbg="#4f493d", diffadd="#2b332b", diffdel="#39282c",
+        red="#b85a5f", green="#7f9163")),
+    "ayugloom": dict(ghostty=("koda-glade", "ayugloom"), pal=dict(  # no light variant
+        bg="#0f131a", deep="#0a0d12", s1="#161920", s1b="#161920", s1c="#181c23", s2="#1a1e26", s2b="#1a1e26",
+        border="#212d3a", line="#23262c", active="#2d3139", dim="#495467", comment="#6f7f9b", muted="#6f7f9b",
+        keyword="#8a93a6", fg="#b3b1ad", fg2="#a6a49f", text="#c8c6c1", bright="#e6e1cf", accent="#ffcc66",
+        info="#57c1ff", link="#39bae6", success="#a9d94a", danger="#f26d78", error2="#e95858", orange="#ff9142",
+        pink="#d2a6ff", cyan="#95e6cb", note="#73b8ff", markbg="#4b3b32", diffadd="#334229", diffdel="#58282b",
+        red="#a8393f", green="#7fa830")),
+    "thorn": dict(ghostty=("thorn_field", "thorn_forest"), pal=dict(  # forest
+        bg="#172526", deep="#111c1d", s1="#1f2c2c", s1b="#1f2c2c", s1c="#1f2c2c", s2="#131f20", s2b="#131f20",
+        border="#24393a", line="#2b3434", active="#364242", dim="#43665a", comment="#6a9684", muted="#568270",
+        keyword="#88b497", fg="#dbd2c7", fg2="#b8cdb6", text="#dbd2c7", bright="#f0e9e0", accent="#ffd7aa",
+        info="#91c4c0", link="#87cbb1", success="#9ec59b", danger="#d2696c", error2="#d2696c", orange="#f2a597",
+        pink="#f9ada0", cyan="#87cbb1", note="#b8cdb6", markbg="#515247", diffadd="#1f3329", diffdel="#33232a",
+        red="#a34a4d", green="#6a9a6e")),
+    "cendre": dict(ghostty=("koda-glade", "cendre"), pal=dict(  # no light variant
+        bg="#171311", deep="#110e0c", s1="#1f1b18", s1b="#1f1b18", s1c="#231e1b", s2="#2a2422", s2b="#2a2422",
+        border="#38312e", line="#38312e", active="#413935", dim="#4e453d", comment="#8a7c70", muted="#73665b",
+        keyword="#a09080", fg="#e6d5c2", fg2="#cdbca9", text="#e6d5c2", bright="#f5ebe0", accent="#fcba81",
+        info="#58bdff", link="#4e89a2", success="#99af6b", danger="#d1766e", error2="#d25780", orange="#ea9875",
+        pink="#a692cd", cyan="#20c9cb", note="#9480ba", markbg="#4e3714", diffadd="#202515", diffdel="#301d1b",
+        red="#9e4a43", green="#43b16a")),
+    "jb": dict(ghostty=("jb-light", "jb-dark"), pal=dict(  # JetBrains Darcula-new
+        bg="#1e1f22", deep="#191a1c", s1="#232427", s1b="#232427", s1c="#26282c", s2="#26282c", s2b="#2b2d30",
+        border="#393b40", line="#383a3e", active="#43454a", dim="#53565b", comment="#7a7e85", muted="#6f737a",
+        keyword="#8c9099", fg="#bcbec4", fg2="#a9abb1", text="#dfe1e5", bright="#ffffff", accent="#cf8e6d",
+        info="#56a8f5", link="#4083c8", success="#6aab73", danger="#fa6675", error2="#f75464", orange="#cf8e6d",
+        pink="#c77dbb", cyan="#2aacb8", note="#9876aa", markbg="#4f452c", diffadd="#294436", diffdel="#484a4a",
+        red="#a8323e", green="#4a8a53")),
+    # stencil has no palette of its own: nvim paints with the terminal's 16 ANSI colours,
+    # so the tools follow the terminal theme it was designed against (Moonfly / Alabaster)
+    "stencil": dict(ghostty=("alabaster", "moonfly"), pal=dict(
+        bg="#080808", deep="#050505", s1="#121212", s1b="#121212", s1c="#161616", s2="#1c1c1c", s2b="#1c1c1c",
+        border="#262626", line="#323437", active="#3a3c40", dim="#4e4e4e", comment="#949494", muted="#808080",
+        keyword="#9e9e9e", fg="#bdbdbd", fg2="#c6c6c6", text="#c6c6c6", bright="#e4e4e4", accent="#e3c78a",
+        info="#80a0ff", link="#74b2ff", success="#8cc85f", danger="#ff5454", error2="#ff5189", orange="#de935f",
+        pink="#cf87e8", cyan="#79dac8", note="#ae81ff", markbg="#3a3424", diffadd="#1c2a16", diffdel="#2e1414",
+        red="#a33a3a", green="#36c692")),
+    "sanzo": dict(ghostty=("koda-glade", "sanzo"), pal=dict(  # no light variant; dim text lifted
+        bg="#2b2a2a", deep="#242323", s1="#302f2f", s1b="#302f2f", s1c="#333232", s2="#363535", s2b="#363535",
+        border="#3a3a3a", line="#4d4d4d", active="#575757", dim="#5a5a57", comment="#8a8a85", muted="#6f6f6b",
+        keyword="#9a9a92", fg="#d7d7c6", fg2="#cfcfbe", text="#e8e8d3", bright="#f2f2e4", accent="#dcbd93",
+        info="#a8b0b8", link="#859099", success="#a8bcac", danger="#cc9a98", error2="#cca598", orange="#cebfa1",
+        pink="#b3a6b0", cyan="#93a5a0", note="#9e8f9c", markbg="#4a4235", diffadd="#343b35", diffdel="#3d3333",
+        red="#a06e6c", green="#7f9a85")),
+    # RWTH colours (rwth.nvim): koda's greys become RWTH blues, accents from the RWTH palette
+    "rwth": dict(ghostty=("rwth-light", "rwth-dark"), frame=dict(accent="#8ebae5", pink="#f19eb1", cyan="#7da4a7"), pal=dict(
+        bg="#00182d", deep="#000c17", s1="#03203a", s1b="#04223d", s1c="#062541", s2="#082846", s2b="#0b2d4d",
+        border="#103558", line="#143a5e", active="#1e4a73", dim="#3a5f80", comment="#9c9e9f", muted="#7da4a7",
+        keyword="#89cccf", fg="#c7ddf2", fg2="#bfd0d1", text="#e8f1fa", bright="#ffffff", accent="#fdd48f",
+        info="#8ebae5", link="#407fb7", success="#b8d698", danger="#e96088", error2="#d85c41", orange="#f6a800",
+        pink="#f19eb1", cyan="#00b1b7", note="#bcb5d7", markbg="#00305b", diffadd="#253e42", diffdel="#2f263f",
+        red="#a11035", green="#57ab27")),
+    "rwth-darker": dict(ghostty=("rwth-light", "rwth-darker"), frame=dict(accent="#8ebae5", pink="#f19eb1", cyan="#7da4a7"), pal=dict(
+        bg="#000c17", deep="#00060c", s1="#021424", s1b="#031628", s1c="#04182b", s2="#061b30", s2b="#081f36",
+        border="#0c2742", line="#0f2c49", active="#173b5e", dim="#33557a", comment="#9c9e9f", muted="#7da4a7",
+        keyword="#89cccf", fg="#c7ddf2", fg2="#bfd0d1", text="#e8f1fa", bright="#ffffff", accent="#fdd48f",
+        info="#8ebae5", link="#407fb7", success="#b8d698", danger="#e96088", error2="#d85c41", orange="#f6a800",
+        pink="#f19eb1", cyan="#00b1b7", note="#bcb5d7", markbg="#00305b", diffadd="#1a3236", diffdel="#251a33",
+        red="#a11035", green="#57ab27")),
+    # rwth-paper: rwth-darker for dark, the Palate Cleanser print look (rwth-paper) for light
+    "rwth-paper": dict(ghostty=("rwth-paper", "rwth-darker"), frame=dict(accent="#8ebae5", pink="#f19eb1", cyan="#7da4a7"), pal=dict(
+        bg="#000c17", deep="#00060c", s1="#021424", s1b="#031628", s1c="#04182b", s2="#061b30", s2b="#081f36",
+        border="#0c2742", line="#0f2c49", active="#173b5e", dim="#33557a", comment="#9c9e9f", muted="#7da4a7",
+        keyword="#89cccf", fg="#c7ddf2", fg2="#bfd0d1", text="#e8f1fa", bright="#ffffff", accent="#fdd48f",
+        info="#8ebae5", link="#407fb7", success="#b8d698", danger="#e96088", error2="#d85c41", orange="#f6a800",
+        pink="#f19eb1", cyan="#00b1b7", note="#bcb5d7", markbg="#00305b", diffadd="#1a3236", diffdel="#251a33",
+        red="#a11035", green="#57ab27")),
+}
+
+
+def recolor(text, pal):
+    m = {ROLES[k].lstrip("#"): pal[k].lstrip("#") for k in ROLES}
+    dec = {",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4)): v for h, v in m.items()}
+    text = re.sub(r"(#|0xff)([0-9a-fA-F]{6})(?![0-9a-fA-F])",
+                  lambda x: x[1] + (m.get(x[2].lower(), x[2]) if x[1] == "#" else m.get(x[2].lower(), x[2]).upper()), text)
+    return re.sub(r"rgba\((\d+,\d+,\d+),", lambda x: "rgba(%s," % ",".join(
+        str(int(dec[x[1]][i:i + 2], 16)) for i in (0, 2, 4)) if x[1] in dec else x[0], text)
+
+
+def rd(p): return open(C + p).read()
+def wr(p, s): open(os.path.realpath(C + p), "w").write(s)
+def sub(p, pat, rep): wr(p, re.sub(pat, rep, rd(p), flags=re.M))
+def gen(src, dst, pal):  # recolour src into dst unless dst is the koda original itself
+    if src != dst: wr(dst, recolor(rd(src), pal))
+def run(*a):
+    try: subprocess.run(a, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+    except (OSError, subprocess.TimeoutExpired): pass
+
+
+def main(name):
+    th, pal = THEMES[name], THEMES[name]["pal"]
+    koda = name == "koda"
+    light, dark = th["ghostty"]
+    n = lambda kodaname: kodaname if koda else name  # per-tool theme name
+
+    # terminals (week.py, slk, eza follow the ANSI palette on their own)
+    sub("ghostty/theme.ghostty", r"^theme = .*", f"theme = {dark}.conf")  # included by config and the panels
+    sub("kitty/kitty.conf", r"^include \S+\.conf$", f"include {dark}.conf")
+    sub("ghostty/toggle-theme.sh", r"^light=\S+ dark=\S+$", f"light={light}.conf dark={dark}.conf")
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    open(STATE, "w").write(name + "\n")  # nvim plugin/93_ui.lua reads this
+    open(os.path.expanduser("~/.local/state/nvim/background"), "w").write("dark\n")
+
+    # recoloured copies of the koda files
+    gen("mddog/koda-dark.css", f"mddog/{dark}.css", pal)
+    wr("mddog/config.toml", f'theme = "{dark}.css"\n')
+    gen("btop/themes/koda-dark.theme", f"btop/themes/{n('koda-dark')}.theme", pal)
+    sub("btop/btop.conf", r'^color_theme = .*', f'color_theme = "{n("koda-dark")}"')
+    gen("superfile/theme/koda-dark.toml", f"superfile/theme/{n('koda-dark')}.toml", pal)
+    sub("superfile/config.toml", r'^theme = .*', f'theme = "{n("koda-dark")}"')
+    # frame: the rail keeps koda's near-black surfaces to blend into the laptop bezel; text/accents follow the theme
+    bar = {**pal, "bg": ROLES["bg"], "s1b": ROLES["s1b"], **th.get("frame", {})} if th.get("frame") else pal
+    gen("omniwm/shell/pebble2/themes/koda-dark.luau", f"omniwm/shell/pebble2/themes/{n('koda-dark')}.luau", bar)
+    sub("omniwm/shell/pebble2/shell.luau", r'^    theme = .*', f'    theme = "{n("koda-dark")}",')
+    if not koda:  # opencode: only the dark defs, light stays koda's
+        wr(f"opencode/themes/{name}.json", "".join(
+            recolor(l, pal) if '"dark-' in l else l for l in rd("opencode/themes/koda.json").splitlines(True)))
+    sub("opencode/tui.json", r'"theme": "[^"]*"', f'"theme": "{n("koda")}"')
+    k = rd("kiorg/config.toml")
+    if not koda and f'name = "{name}"' not in k:
+        blk = re.search(r'\[\[custom_themes\]\]\nname = "koda_dark".*?(?=\n\[\[|\Z)', k, re.S)[0]
+        k += "\n" + recolor(blk, pal).replace('"koda_dark"', f'"{name}"').replace("Koda Dark", name.title()) + "\n"
+    wr("kiorg/config.toml", re.sub(r'^theme = .*', f'theme = "{n("koda_dark")}"', k, count=1, flags=re.M))
+
+    # "current" outputs, regenerated for koda too (identity recolour)
+    wr("theme/fzfrc", recolor(rd("theme/src/fzfrc"), pal))
+    wr("zathura/colors", recolor(rd("theme/src/zathura"), pal))
+    css, a, b = rd("pluto/koda.css"), "@media (prefers-color-scheme: dark)", "\n}\n"
+    i = css.index(a); j = css.index(b, i) + len(b)  # recolour only the dark block
+    wr("pluto/theme.css", css[:i] + recolor(css[i:j], pal) + css[j:])
+    b = rd("borders/bordersrc")
+    act, ina = recolor("0xff8EBEEC", pal), recolor("0xff474747", pal)
+    b = re.sub(r"active_color=0x\w+", "active_color=" + act, b, count=1)
+    wr("borders/bordersrc", re.sub(r"inactive_color=0x\w+", "inactive_color=" + ina, b, count=1))
+
+    # live reloads
+    if subprocess.run(["pgrep", "-x", "borders"], capture_output=True).returncode == 0:  # else it starts a daemon
+        run("borders", f"active_color={act}", f"inactive_color={ina}")
+    # Restart instead of `omniwmctl shell theme`: hot-reloading the shell (file edits above + that
+    # call) left OmniWM's mouse event tap swallowing every click; a fresh process reads shell.toml.
+    if subprocess.run(["pgrep", "-x", "OmniWM"], capture_output=True).returncode == 0:
+        run("osascript", "-e", 'tell application "OmniWM" to quit')
+        for _ in range(50):
+            if subprocess.run(["pgrep", "-x", "OmniWM"], capture_output=True).returncode: break
+            time.sleep(0.1)
+        run("open", "-a", "OmniWM")
+    run("osascript", "-e", 'tell application "Ghostty" to if (count terminals) > 0 then perform action "reload_config" on terminal 1')
+    run("pkill", "-f", r"config-file=.*(bwcopy|quick-add)\.ghostty")  # launchd restarts the panels
+    run("kitty", "@", "set-colors", "--all", "--configured", C + f"kitty/{dark}.conf")
+    run(C + "theme/follow", "dark")  # wallpaper + matcha, see theme/follow
+    print(f"theme: {name}. Restart btop, superfile, kiorg, opencode, zathura, pluto and nvim to pick it up;"
+          " new shells get the fzf colours.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in THEMES:
+        sys.exit("usage: theme <%s>   (current: %s)" % ("|".join(THEMES),
+                 open(STATE).read().strip() if os.path.exists(STATE) else "koda"))
+    main(sys.argv[1])

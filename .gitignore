@@ -12,3 +12,7 @@ node_modules/
 *.bak
 *.pre-secspan
 __pycache__/
+.config/jj/repos/
+.config/jj/lazyjj/.jj/
+.config/jj/lazyjj/website/
+.DS_Store

@@ -1,0 +1,17 @@
+#!/bin/sh
+# follow [light|dark]: bring along what doesn't follow the terminal palette.
+# Wallpaper: ~/Pictures/theme/<theme>-<mode>.png. matcha: themes/<family>-<mode>.json.
+# Missing file = left untouched. Replacing an image: give it a new file name and relink,
+# because macOS keeps showing its cached copy for a path it has already set.
+mode=${1:-$(cat ~/.local/state/nvim/background 2>/dev/null || echo dark)}
+theme=$(cat ~/.local/state/theme/current 2>/dev/null || echo koda)
+
+f=~/Pictures/theme/$theme-$mode.png
+[ -e "$f" ] && osascript -e "tell application \"System Events\" to tell every desktop to set picture to \"$(realpath "$f")\"" >/dev/null
+
+m=~/.config/matcha; t=$m/themes/$theme-$mode.json  # rwth-paper-light.json, else the family: rwth-darker -> rwth-dark.json
+[ -f "$t" ] || t=$m/themes/${theme%%-*}-$mode.json
+if [ -f "$t" ]; then
+  name=$(sed -n 's/.*"name": *"\([^"]*\)".*/\1/p' "$t")
+  sed -i '' "s/\"theme\": *\"[^\"]*\"/\"theme\": \"$name\"/" $m/config.json
+fi

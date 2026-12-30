@@ -1,0 +1,51 @@
+theme = "koda_dark"
+
+[sort_preference]
+column = "Modified"
+order = "Descending"
+
+[[custom_themes]]
+name = "koda_dark"
+display_name = "Koda Dark"
+
+[custom_themes.colors]
+fg = "#b0b0b0"
+bg = "#101010"
+bg_light = "#272727"
+bg_extreme = "#0a0a0a"
+bg_selected = "#272727"
+bg_fill = "#1a1a1a"
+bg_interactive_fill = "#272727"
+bg_active = "#333333"
+fg_selected = "#ffffff"
+fg_light = "#777777"
+fg_folder = "#ffffff"
+highlight = "#d9ba73"
+link_text = "#8ebeec"
+link_underscore = "#458ee6"
+warn = "#d9ba73"
+error = "#ff7676"
+success = "#86cd82"
+
+[[custom_themes]]
+name = "koda_light"
+display_name = "Koda Light"
+
+[custom_themes.colors]
+fg = "#101010"
+bg = "#faf9f5"
+bg_light = "#ebebeb"
+bg_extreme = "#ffffff"
+bg_selected = "#ebebeb"
+bg_fill = "#f0efeb"
+bg_interactive_fill = "#ebebeb"
+bg_active = "#dcdcdc"
+fg_selected = "#000000"
+fg_light = "#666666"
+fg_folder = "#000000"
+highlight = "#b07700"
+link_text = "#0253be"
+link_underscore = "#0253be"
+warn = "#b07700"
+error = "#ca0043"
+success = "#407f00"
